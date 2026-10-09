@@ -1,0 +1,394 @@
+{
+  "updatedAt": "2026-10-09T17:00:06+08:00",
+  "weatherSource": "Open-Meteo",
+  "weather": [
+    {
+      "name": "大安森林公園",
+      "days": [
+        {
+          "date": "2026-10-09",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-10",
+          "maxC": 28,
+          "minC": 23,
+          "rainProbability": 12
+        },
+        {
+          "date": "2026-10-11",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-12",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 16
+        },
+        {
+          "date": "2026-10-13",
+          "maxC": 30,
+          "minC": 22,
+          "rainProbability": 10
+        },
+        {
+          "date": "2026-10-14",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-15",
+          "maxC": 28,
+          "minC": 22,
+          "rainProbability": 25
+        }
+      ]
+    },
+    {
+      "name": "大湖公園／大溝溪",
+      "days": [
+        {
+          "date": "2026-10-09",
+          "maxC": 26,
+          "minC": 19,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-10",
+          "maxC": 25,
+          "minC": 21,
+          "rainProbability": 12
+        },
+        {
+          "date": "2026-10-11",
+          "maxC": 26,
+          "minC": 20,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-12",
+          "maxC": 26,
+          "minC": 20,
+          "rainProbability": 16
+        },
+        {
+          "date": "2026-10-13",
+          "maxC": 26,
+          "minC": 20,
+          "rainProbability": 10
+        },
+        {
+          "date": "2026-10-14",
+          "maxC": 25,
+          "minC": 20,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-15",
+          "maxC": 25,
+          "minC": 20,
+          "rainProbability": 25
+        }
+      ]
+    },
+    {
+      "name": "大佳河濱公園",
+      "days": [
+        {
+          "date": "2026-10-09",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-10",
+          "maxC": 28,
+          "minC": 23,
+          "rainProbability": 12
+        },
+        {
+          "date": "2026-10-11",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-12",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 16
+        },
+        {
+          "date": "2026-10-13",
+          "maxC": 30,
+          "minC": 22,
+          "rainProbability": 10
+        },
+        {
+          "date": "2026-10-14",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-15",
+          "maxC": 28,
+          "minC": 22,
+          "rainProbability": 25
+        }
+      ]
+    },
+    {
+      "name": "華中河濱公園",
+      "days": [
+        {
+          "date": "2026-10-09",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-10",
+          "maxC": 28,
+          "minC": 24,
+          "rainProbability": 12
+        },
+        {
+          "date": "2026-10-11",
+          "maxC": 29,
+          "minC": 23,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-12",
+          "maxC": 30,
+          "minC": 22,
+          "rainProbability": 16
+        },
+        {
+          "date": "2026-10-13",
+          "maxC": 31,
+          "minC": 22,
+          "rainProbability": 10
+        },
+        {
+          "date": "2026-10-14",
+          "maxC": 28,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-15",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 25
+        }
+      ]
+    },
+    {
+      "name": "迎風河濱公園",
+      "days": [
+        {
+          "date": "2026-10-09",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-10",
+          "maxC": 28,
+          "minC": 23,
+          "rainProbability": 12
+        },
+        {
+          "date": "2026-10-11",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-12",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 16
+        },
+        {
+          "date": "2026-10-13",
+          "maxC": 30,
+          "minC": 22,
+          "rainProbability": 10
+        },
+        {
+          "date": "2026-10-14",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-15",
+          "maxC": 28,
+          "minC": 22,
+          "rainProbability": 25
+        }
+      ]
+    },
+    {
+      "name": "青年公園",
+      "days": [
+        {
+          "date": "2026-10-09",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-10",
+          "maxC": 28,
+          "minC": 24,
+          "rainProbability": 12
+        },
+        {
+          "date": "2026-10-11",
+          "maxC": 29,
+          "minC": 23,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-12",
+          "maxC": 30,
+          "minC": 22,
+          "rainProbability": 16
+        },
+        {
+          "date": "2026-10-13",
+          "maxC": 31,
+          "minC": 22,
+          "rainProbability": 10
+        },
+        {
+          "date": "2026-10-14",
+          "maxC": 28,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-15",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 25
+        }
+      ]
+    },
+    {
+      "name": "新北大都會公園",
+      "days": [
+        {
+          "date": "2026-10-09",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-10",
+          "maxC": 28,
+          "minC": 23,
+          "rainProbability": 12
+        },
+        {
+          "date": "2026-10-11",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-12",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 16
+        },
+        {
+          "date": "2026-10-13",
+          "maxC": 30,
+          "minC": 22,
+          "rainProbability": 10
+        },
+        {
+          "date": "2026-10-14",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-15",
+          "maxC": 28,
+          "minC": 22,
+          "rainProbability": 25
+        }
+      ]
+    },
+    {
+      "name": "二重疏洪道",
+      "days": [
+        {
+          "date": "2026-10-09",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-10",
+          "maxC": 28,
+          "minC": 23,
+          "rainProbability": 12
+        },
+        {
+          "date": "2026-10-11",
+          "maxC": 29,
+          "minC": 22,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-12",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 16
+        },
+        {
+          "date": "2026-10-13",
+          "maxC": 30,
+          "minC": 22,
+          "rainProbability": 10
+        },
+        {
+          "date": "2026-10-14",
+          "maxC": 28,
+          "minC": 21,
+          "rainProbability": 2
+        },
+        {
+          "date": "2026-10-15",
+          "maxC": 28,
+          "minC": 22,
+          "rainProbability": 25
+        }
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "city": "台北市",
+      "title": "115-10-09 青年公園鳳凰木疑染褐根病 現正密切觀察評估 確保公園內活動民眾安全",
+      "url": "https://pkl.gov.taipei/News_Content.aspx?n=43E05059FCC72525&sms=72544237BBE4C5F6&s=FF5C919D1A76E1AC"
+    },
+    {
+      "city": "新北市",
+      "title": "查看最新官方公告",
+      "url": "https://www.hrcm.ntpc.gov.tw/News/Infomation"
+    }
+  ]
+}
