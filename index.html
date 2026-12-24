@@ -2,57 +2,869 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>雙北草地野餐地圖</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>六都草地野餐地圖</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <script>
+    // 先決定淺色或深色，避免載入時閃一下。記住使用者按過的選擇；沒按過就跟著裝置設定。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('grass-theme'); } catch (error) {}
+      var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      // 語言：網址的 ?lang=en／?lang=zh 最優先，其次是按過的選擇，都沒有就看瀏覽器語言（不是中文就給英文）。
+      var asked = new URLSearchParams(location.search).get('lang'), kept = null;
+      try { kept = localStorage.getItem('grass-lang'); } catch (error) {}
+      var lang = asked === 'en' || asked === 'zh' ? asked : kept === 'en' || kept === 'zh' ? kept : /^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en';
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+    })();
+  </script>
   <style>
-    :root{--ink:#16322a;--muted:#698078;--cream:#f7f5ef;--paper:#fffdf8;--line:#dfe7df;--green:#2f775c;--mint:#d9eee2;--yellow:#f4c66c;--coral:#e78668;--shadow:0 18px 45px rgba(32,70,55,.12)}
-    *{box-sizing:border-box} body{margin:0;background:var(--cream);color:var(--ink);font-family:"Microsoft JhengHei",system-ui,sans-serif} .app{min-height:100vh;display:grid;grid-template-columns:390px 1fr}
-    aside{background:var(--paper);padding:28px 24px 24px;border-right:1px solid var(--line);overflow:auto;z-index:2}.eyebrow{color:var(--green);font-size:12px;font-weight:700;letter-spacing:.18em}.brand{font-size:31px;line-height:1.18;margin:8px 0 10px;font-weight:800;letter-spacing:-.04em}.intro{color:var(--muted);line-height:1.7;margin:0 0 20px;font-size:14px}.summary{display:flex;gap:18px;align-items:end;padding:14px 0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.summary strong{font-size:28px;line-height:1}.summary span{font-size:12px;color:var(--muted);display:block;margin-top:4px}.filter-title{font-size:13px;font-weight:700;margin:18px 0 9px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{font:inherit;border:1px solid var(--line);background:var(--cream);border-radius:999px;padding:8px 12px;color:var(--ink);cursor:pointer;font-size:13px}.chip.active{background:var(--ink);border-color:var(--ink);color:#fff}.spots{display:grid;gap:10px;margin-top:18px}.spot{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;transition:.2s}.spot:hover,.spot.selected{border-color:var(--green);box-shadow:0 5px 18px rgba(47,119,92,.12);transform:translateY(-1px)}.spot-top{display:flex;align-items:start;justify-content:space-between;gap:12px}.spot h3{margin:0;font-size:16px}.tag{font-size:11px;color:var(--green);background:var(--mint);padding:4px 7px;border-radius:5px;white-space:nowrap}.spot p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.6}.spot-meta{display:flex;gap:12px;margin-top:10px;font-size:12px;color:var(--ink)}.route{display:inline-block;margin-top:10px;color:var(--green);font-size:12px;text-decoration:none;font-weight:700}.source{font-size:11px;line-height:1.6;color:var(--muted);margin-top:22px}.source a{color:var(--green)}
-    main{position:relative;min-height:100vh}#map{height:100vh;width:100%}.map-header{position:absolute;z-index:500;left:28px;top:28px;background:rgba(255,253,248,.94);border:1px solid rgba(223,231,223,.9);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);max-width:300px}.map-header h2{font-size:15px;margin:0 0 5px}.map-header p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}.legend{position:absolute;z-index:500;right:28px;bottom:28px;background:rgba(255,253,248,.94);border:1px solid rgba(223,231,223,.9);border-radius:12px;padding:11px 13px;font-size:12px;box-shadow:var(--shadow)}.legend div{display:flex;align-items:center;gap:8px}.legend div+div{margin-top:7px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.dot.metro{background:var(--green)}.dot.bus{background:var(--coral)}.leaflet-control-zoom{border:0!important;box-shadow:var(--shadow)!important}.leaflet-control-zoom a{color:var(--ink)!important;background:var(--paper)!important;border:0!important}.leaflet-popup-content-wrapper{border-radius:14px;box-shadow:var(--shadow)}.leaflet-popup-content{margin:15px 17px;min-width:220px}.popup h3{margin:0 0 6px;font-size:17px}.popup p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}.popup a{display:inline-block;margin-top:10px;color:var(--green);font-weight:700;font-size:12px;text-decoration:none}.custom-pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--green);border:4px solid #fff;box-shadow:0 5px 12px rgba(20,55,38,.3);display:grid;place-items:center}.custom-pin span{transform:rotate(45deg);color:#fff;font-size:15px}.hidden{display:none}
-    .live{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.live h2{font-size:15px;margin:0 0 7px}.live p,.live li{font-size:12px;line-height:1.6;color:var(--muted)}.live ul{padding-left:18px;margin:6px 0}.live a{color:var(--green)}.forecast-list{display:grid;gap:6px;margin-top:8px}.forecast-list details{font-size:12px}.forecast-list summary{cursor:pointer;color:var(--ink)}.forecast-list p{margin:4px 0}
-    @media(max-width:850px){.app{display:block}aside{border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:22px 18px 18px}.brand{font-size:28px}.spots{grid-template-columns:repeat(2,minmax(0,1fr))}.map-header{left:14px;top:14px}.legend{right:14px;bottom:14px}main,#map{height:68vh;min-height:520px}}
-    @media(max-width:520px){.spots{grid-template-columns:1fr}.map-header{max-width:250px}.map-header h2{font-size:14px}}
+    :root{color-scheme:light;--ink:#16322a;--muted:#698078;--cream:#f7f5ef;--paper:#fffdf8;--line:#dfe7df;--green:#2f775c;--mint:#d9eee2;--yellow:#f4c66c;--coral:#e78668;--drive:#8a6fb3;--shadow:0 18px 45px rgba(32,70,55,.12);
+      --link:#2f775c;--solid:#16322a;--ticker-bg:#16322a;--card:#fff;--card-sel:#f6fbf7;--map-bg:#ece8d8;--map-paper:#e9e4d0;--float:rgba(255,253,248,.96);--float-line:rgba(223,231,223,.9);
+      --place:#7d8f7f;--place-water:#4a8a9c;--place-station:#4f5d55;--halo:#fffdf8;--pin-ring:#fff}
+    /* 深色版：右上角的按鈕切換，預設跟著裝置的設定。地圖底圖的顏色在程式裡的 DARK_MAP。 */
+    html[data-theme="dark"]{color-scheme:dark;--ink:#e6eee8;--muted:#9db0a6;--cream:#18231f;--paper:#1c2924;--line:#30423a;--mint:#24443a;--shadow:0 18px 45px rgba(0,0,0,.45);
+      --link:#7fd0ab;--solid:#2f775c;--ticker-bg:#0c1512;--card:#223029;--card-sel:#27402f;--map-bg:#111a17;--map-paper:#1a2420;--float:rgba(28,41,36,.96);--float-line:rgba(62,82,72,.9);
+      --place:#8fa596;--place-water:#6fb3c7;--place-station:#c3d0c8;--halo:#1a2420;--pin-ring:#e6eee8}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh}
+    button{font:inherit;color:inherit}
+    .app{flex:1;min-height:0;display:grid;grid-template-columns:clamp(290px,34vw,400px) 1fr;grid-template-rows:minmax(0,1fr)}
+
+    /* 左側：標題、天氣、篩選、清單 */
+    aside{background:var(--paper);border-right:1px solid var(--line);overflow-y:auto;height:100%;padding-left:env(safe-area-inset-left)}
+    .head{padding:28px 24px 0}
+    .panel{padding:0 24px 24px}
+    .eyebrow{color:var(--link);font-size:12px;font-weight:700;letter-spacing:.18em}
+    .brand{font-size:31px;line-height:1.18;margin:8px 0 10px;font-weight:800;letter-spacing:-.04em}
+    .intro{color:var(--muted);line-height:1.7;margin:0 0 20px;font-size:14px}
+    .summary{display:flex;gap:18px;align-items:end;padding:14px 0 18px;border-top:1px solid var(--line)}
+    .summary strong{font-size:28px;line-height:1}
+    .summary span{font-size:12px;color:var(--muted);display:block;margin-top:4px}
+
+    .cities{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+    .city{border:1px solid var(--line);background:var(--cream);border-radius:12px;padding:9px 2px 8px;cursor:pointer;font-size:14px;font-weight:700;text-align:center}
+    .city small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:2px}
+    .city.active{background:var(--green);border-color:var(--green);color:#fff}
+    .city.active small{color:#d9eee2}
+    /* 左欄最上方：目前地點和推薦野餐日 */
+    .now{position:relative;background:var(--green);color:#fff;padding:16px 24px 17px}
+    .tools{position:absolute;z-index:2;right:14px;top:12px;display:flex;gap:6px}
+    .theme{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+    .theme:hover{background:rgba(255,255,255,.24)}
+    .now small,.now strong{padding-right:128px}
+    html[data-lang="en"] .place{letter-spacing:.02em}
+    html[data-lang="en"] .now small{letter-spacing:.04em}
+    html[data-lang="en"] .tag{white-space:normal;text-align:right;max-width:46%}
+    .city-area{cursor:pointer;transition:fill .15s}
+    .city-area:hover{fill:#a9d394}
+    html[data-theme="dark"] .city-area:hover{fill:#4d7a58}
+    .now small{display:block;font-size:11px;letter-spacing:.14em;opacity:.8}
+    .now strong{display:block;font-size:21px;line-height:1.3;margin:3px 0 0;letter-spacing:-.01em}
+    .now p{margin:8px 0 0;font-size:13px;line-height:1.55;color:#e4f3ea}
+    .now p b{color:var(--yellow);font-size:15px;margin-right:6px}
+    .now p span{display:block;font-size:12px;opacity:.85}
+    /* 地圖上方的天氣跑馬燈 */
+    .ticker{flex:none;display:flex;align-items:stretch;background:var(--ticker-bg);color:#f3efe2;font-size:13px;height:42px;overflow:hidden;position:relative;z-index:20}
+    .ticker-label{flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--green);font-weight:700;white-space:nowrap;max-width:46%;box-shadow:6px 0 12px rgba(0,0,0,.18);z-index:1}
+    .ticker-label span{overflow:hidden;text-overflow:ellipsis}
+    .ticker-view{flex:1;overflow:hidden;display:flex;align-items:center;min-width:0}
+    .ticker-track{display:flex;align-items:center;white-space:nowrap;animation:ticker var(--ticker-time,40s) linear infinite;will-change:transform}
+    .ticker:hover .ticker-track,.ticker:focus-within .ticker-track,.ticker.paused .ticker-track{animation-play-state:paused}
+    .ticker-item{display:inline-flex;align-items:center;gap:7px;padding:0 20px;border-right:1px solid rgba(255,255,255,.16);height:42px}
+    .ticker-item b{font-weight:700}
+    .ticker-item b span{font-weight:400;opacity:.65;font-size:11px;margin-left:5px}
+    .ticker-item i{font-style:normal;font-size:17px;line-height:1}
+    .ticker-item small{font-size:12px;opacity:.75}
+    .ticker-item.good{color:#bfe9cf}
+    .ticker-item.good small{opacity:1;font-weight:700}
+    .ticker-item.tip{color:var(--yellow);font-weight:700}
+    .ticker-item.meta{opacity:.6;font-size:12px}
+    @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    /* 跑馬燈是這個網站指定要有的，所以即使裝置設定「減少動態效果」也照常滾動；滑鼠移上去或點一下可以暫停。 */
+
+    .filter-title{font-size:13px;font-weight:700;margin:18px 0 9px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:1px solid var(--line);background:var(--cream);border-radius:999px;padding:8px 12px;cursor:pointer;font-size:13px}
+    .chip.active{background:var(--solid);border-color:var(--solid);color:#fff}
+
+    .spots{display:grid;gap:10px;margin-top:18px}
+    .spot{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;transition:.2s}
+    .spot:hover,.spot.selected{border-color:var(--green);box-shadow:0 5px 18px rgba(47,119,92,.12);transform:translateY(-1px)}
+    .spot.selected{background:var(--card-sel)}
+    .spot-top{display:flex;align-items:center;gap:9px}
+    .spot h3{margin:0;font-size:16px;flex:1}
+    .num{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;background:var(--green)}
+    .num.bus{background:var(--coral)}
+    .num.drive{background:var(--drive)}
+    .tag{font-size:11px;color:var(--link);background:var(--mint);padding:4px 7px;border-radius:5px;white-space:nowrap}
+    .spot p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+    .spot-meta{display:grid;gap:4px;margin-top:10px;font-size:12px}
+    .route{display:inline-block;margin-top:10px;color:var(--link);font-size:12px;text-decoration:none;font-weight:700}
+    .empty{font-size:13px;color:var(--muted);padding:18px 0}
+
+    .live{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+    .live h2{font-size:15px;margin:0 0 7px}
+    .live p,.live li{font-size:12px;line-height:1.6;color:var(--muted)}
+    .live ul{padding-left:18px;margin:6px 0}
+    .live a,.source a{color:var(--link)}
+    .source{font-size:11px;line-height:1.6;color:var(--muted);margin-top:22px}
+
+    /* 右側：地圖 */
+    main{display:flex;flex-direction:column;height:100%;background:var(--map-bg);overflow:hidden;min-width:0}
+    .mapbox{position:relative;flex:1;min-height:0;container-type:size;container-name:mapbox}
+    .stage{position:absolute;inset:24px;display:grid;place-items:center;container-type:size;container-name:stage}
+    .geo{position:relative;width:min(100cqw,calc(100cqh * 1000 / 702));aspect-ratio:1000/702;border-radius:18px;overflow:hidden;background:var(--map-paper);box-shadow:var(--shadow)}
+    .geo{--k:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+    .geo.zoomed{touch-action:none}
+    .geo.dragging{cursor:grabbing}
+    .geo-inner{position:absolute;inset:0}
+    /* 放大時不是把圖拉大（會糊），而是改 SVG 的 viewBox 重新畫；標記層跟著放大成 k 倍寬高，標記本身不縮放。 */
+    #geo-layer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}   /* 讓點擊穿過去，才點得到底下的城市範圍 */
+    #geo-layer .map-pin,#geo-layer .city-chip{pointer-events:auto}
+    .geo-inner.fade{animation:mapfade .4s ease}
+    @keyframes mapfade{from{opacity:0}to{opacity:1}}
+    .geo svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+    html[data-theme="dark"] #base path[opacity=".62"]{opacity:.95}   /* 深色底上捷運線要亮一點 */
+    /* 縮放按鈕 */
+    .zoom{position:absolute;right:12px;top:12px;z-index:5;display:grid;gap:5px}
+    .zoom button{width:36px;height:36px;border:1px solid var(--float-line);border-radius:10px;background:var(--float);box-shadow:0 3px 10px rgba(32,70,55,.14);cursor:pointer;font-size:17px;line-height:1;color:var(--ink)}
+    .zoom button.wide{font-size:11px;font-weight:700;white-space:nowrap;padding:0;letter-spacing:-.04em}
+    .zoom button:hover{background:var(--mint)}
+    .zoom button:disabled{opacity:.4;cursor:default;background:var(--float)}
+    /* 全臺灣總覽：城市名牌和小圓點 */
+    .city-chip{position:absolute;transform:translate(-100%,-50%) scale(calc(1/var(--k)));transform-origin:100% 50%;border:0;border-radius:999px;background:var(--solid);color:#fff;font-size:13px;font-weight:700;padding:7px 12px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(28,55,40,.25);z-index:2}
+    .city-chip small{font-weight:400;opacity:.75;margin-left:5px;font-size:11px}
+    .city-chip:hover,.city-chip:focus-visible{background:var(--link);color:var(--paper);outline:none}
+    .map-pin.mini .map-pin-dot{width:11px;height:11px;border-width:2px;font-size:0;box-shadow:0 1px 4px rgba(28,55,40,.3)}
+    .map-pin.mini .map-pin-name{display:none;left:11px}
+    .map-pin.mini:hover .map-pin-name,.map-pin.mini:focus-visible .map-pin-name{display:block}
+    .map-pin.mini::before{left:-9px;top:-9px;width:18px;height:18px}
+    .group{grid-column:1/-1;margin:10px 0 0;font-size:14px;display:flex;align-items:baseline;gap:8px}
+    .group:first-child{margin-top:0}
+    .group small{font-weight:400;color:var(--muted);font-size:12px}
+    .city.all{grid-column:1/-1;padding:8px 2px 7px}
+    .city.all small{display:inline;margin-left:8px}
+    .place{position:absolute;transform:translate(-50%,-50%) scale(calc(1/var(--k)));font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--place);pointer-events:none;white-space:nowrap}
+    .place.water{color:var(--place-water);font-size:11px;letter-spacing:.08em;font-weight:500}
+    .place.station{color:var(--place-station);font-size:10px;letter-spacing:0;font-weight:700;transform-origin:50% 0;transform:translate(-50%,0) scale(calc(1/var(--k))) translateY(7px);text-shadow:0 0 2px var(--halo),0 0 2px var(--halo),0 0 3px var(--halo),0 0 4px var(--halo)}
+    .place.station.top{transform-origin:50% 100%;transform:translate(-50%,-100%) scale(calc(1/var(--k))) translateY(-7px)}
+    .place.north{left:auto;right:58px;top:20px;transform:none;color:var(--place);z-index:4}
+
+    .map-pin{position:absolute;width:0;height:0;border:0;padding:0;background:none;cursor:pointer;z-index:1;transform:scale(calc(1/var(--k)))}
+    .map-pin::before{content:'';position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%}   /* 手指好點的範圍 */
+    .map-pin-dot{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:28px;height:28px;border:3px solid var(--pin-ring);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;background:var(--green);box-shadow:0 3px 8px rgba(28,55,40,.3);transition:.2s}
+    .map-pin.bus .map-pin-dot{background:var(--coral)}
+    .map-pin.drive .map-pin-dot{background:var(--drive)}
+    .map-pin.edge .map-pin-dot{border-style:dashed;font-size:15px}      /* 在這張地圖範圍外的景點 */
+    .map-pin.edge .map-pin-name{display:block}
+    .map-pin-name{position:absolute;top:0;left:19px;transform:translateY(-50%);background:var(--float);padding:5px 8px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(28,55,40,.14)}
+    .map-pin.label-left .map-pin-name{left:auto;right:19px}
+    .map-pin:hover,.map-pin:focus-visible,.map-pin.selected{z-index:3;outline:none}
+    .map-pin:hover .map-pin-dot,.map-pin:focus-visible .map-pin-dot{transform:translate(-50%,-50%) scale(1.12)}
+    .map-pin.selected .map-pin-dot{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 0 5px rgba(47,119,92,.25),0 3px 8px rgba(28,55,40,.3)}
+    .map-pin.bus.selected .map-pin-dot{box-shadow:0 0 0 5px rgba(231,134,104,.3),0 3px 8px rgba(28,55,40,.3)}
+    .map-pin.drive.selected .map-pin-dot{box-shadow:0 0 0 5px rgba(138,111,179,.32),0 3px 8px rgba(28,55,40,.3)}
+    .map-pin.selected .map-pin-name{background:var(--solid);color:#fff}
+    @container stage (max-width:700px){
+      .map-pin-dot{width:22px;height:22px;border-width:2px;font-size:11px}
+      .map-pin-name{display:none;left:15px;font-size:11px;padding:4px 6px}
+      .map-pin.label-left .map-pin-name{right:15px}
+      .map-pin.selected .map-pin-name,.geo.zoomed .map-pin:not(.mini) .map-pin-name{display:block}
+      .zoom{right:8px;top:8px}
+      .zoom button{width:32px;height:32px}
+      .place.north{right:48px;top:14px}
+      .city-chip{font-size:11px;padding:5px 9px}
+      .place{font-size:11px}
+      .place.water{font-size:9px}
+      .place.station{display:none}
+    }
+
+    .map-note,.legend,.detail{position:absolute;z-index:4;background:var(--float);border:1px solid var(--float-line);box-shadow:var(--shadow)}
+    .map-note{left:40px;top:40px;border-radius:14px;padding:12px 15px;max-width:290px}
+    .map-note h2{font-size:14px;margin:0 0 4px}
+    .map-note p{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+    .legend{left:40px;bottom:40px;border-radius:12px;padding:10px 13px;font-size:12px;display:grid;gap:6px}
+    .legend div{display:flex;align-items:center;gap:8px}
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+    .dot.metro{background:var(--green)}
+    .dot.bus{background:var(--coral)}
+    .dot.drive{background:var(--drive)}
+    .rail{width:16px;height:3px;border-radius:2px;margin:0 -3px;background:linear-gradient(90deg,#e3002c 0 33%,#007ec7 33% 66%,#1e7b54 66%)}
+    .rail.tra{background:repeating-linear-gradient(90deg,#8c948e 0 4px,#d9ddd6 4px 7px)}
+    .detail{right:40px;bottom:40px;width:310px;border-radius:16px;padding:16px 16px 15px}
+    .detail[hidden]{display:none}
+    .detail-top{display:flex;align-items:center;gap:9px;padding-right:22px}
+    .detail h3{margin:0;font-size:17px;flex:1}
+    .detail p{margin:9px 0 0;color:var(--muted);font-size:12px;line-height:1.65}
+    .detail dl{margin:11px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 9px;font-size:12px}
+    .detail dt{color:var(--muted)}
+    .detail dd{margin:0}
+    .detail-go{display:block;margin-top:13px;background:var(--green);color:#fff;text-align:center;text-decoration:none;font-size:13px;font-weight:700;padding:10px;border-radius:10px}
+    .detail-go:hover{background:#245f49}
+    .detail-close{position:absolute;right:9px;top:9px;width:28px;height:28px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--muted);font-size:17px;line-height:1}
+    .detail-close:hover{background:var(--mint)}
+
+    /* ── 不同裝置 ─────────────────────────────────────
+       兩欄（清單在左、地圖在右）：電腦、平板橫放、手機橫放。
+       單欄（標題 → 地圖 → 清單）：手機直放、平板直放、很窄的視窗。 */
+
+    /* 兩欄但地圖區不大（小筆電、平板橫放、手機橫放）：地圖上的說明收起來，別蓋住地圖 */
+    @container mapbox (max-width:700px){
+      .stage{inset:14px}
+      .map-note{display:none}
+      .legend{left:22px;bottom:22px;font-size:11px;padding:8px 10px;gap:4px}
+      .detail{right:22px;bottom:22px;width:min(290px,calc(100% - 44px))}
+    }
+    @container mapbox (max-height:460px){
+      .stage{inset:10px}
+      .map-note,.legend{display:none}
+      .detail{display:none}                      /* 畫面太矮：詳細資訊看左邊被選到的卡片 */
+    }
+    /* 畫面很矮（手機橫放）：標題區縮小，把位置留給清單 */
+    @media(max-height:520px) and (orientation:landscape){
+      .head{padding-top:14px}
+      .now{padding:10px 24px 11px}
+      .now strong{font-size:17px}
+      .tools{top:8px}
+      .theme{padding:3px 9px}
+      .now p{margin-top:4px}
+      .now p span{display:inline;margin-left:6px}
+      .brand{font-size:22px;margin:4px 0 8px}
+      .brand br,.intro,.eyebrow{display:none}
+      .summary{padding:10px 0 12px}
+      .summary strong{font-size:22px}
+    }
+    /* 大螢幕：字和間距放寬一點 */
+    @media(min-width:1700px){
+      .app{grid-template-columns:440px 1fr}
+      .head{padding:36px 32px 0}
+      .now{padding:20px 32px}
+      .panel{padding:0 32px 32px}
+      .spot h3{font-size:17px}
+      .spot p,.spot-meta,.route{font-size:13px}
+    }
+
+    /* 單欄 */
+    @media(max-width:850px) and (orientation:portrait),(max-width:560px){
+      body{display:block;height:auto}
+      .now{order:0;padding:14px max(18px,env(safe-area-inset-right)) 15px max(18px,env(safe-area-inset-left))}
+      .ticker{margin:-12px -12px 12px}
+      .mapbox{container-type:normal}
+      .app{display:flex;flex-direction:column;height:auto}
+      aside{display:contents}
+      .head{order:1;background:var(--paper);padding:22px max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+      main{order:2;display:block;height:auto;padding:12px 12px 14px;overflow:visible}
+      .panel{order:3;background:var(--paper);padding:0 max(18px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+      .brand{font-size:28px}
+      .brand br{display:none}
+      .intro{margin-bottom:16px}
+      .cities{padding:0 0 16px;border-bottom:0}
+      .stage{position:static;display:block;container-type:inline-size}
+      .geo{width:100%;border-radius:14px}
+      .map-note,.legend,.detail{position:static;box-shadow:none;display:block}
+      .map-note{max-width:none;background:none;border:0;padding:9px 2px 0}
+      .map-note h2{display:none}
+      .legend{background:none;border:0;padding:6px 2px 0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px}
+      .detail{position:relative;right:auto;bottom:auto;width:auto;margin-top:12px}
+      .detail[hidden]{display:none}
+      .spots{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .spot p,.spot-meta,.route,.detail p,.detail dl{font-size:13px}
+    }
+    @media(max-width:560px){.spots{grid-template-columns:1fr}}
+    @media(min-width:520px) and (max-width:850px) and (orientation:portrait){.cities{grid-template-columns:repeat(6,1fr)}}
+
+    /* 觸控螢幕：按鈕加大，手指比較好按 */
+    @media(pointer:coarse){
+      .chip{padding:11px 15px;font-size:14px}
+      .theme{padding:8px 13px;font-size:13px}
+      .now small,.now strong{padding-right:150px}
+      .city{padding:12px 2px 11px}
+      .route{padding:6px 0}
+      .detail-close{width:36px;height:36px;right:6px;top:6px}
+      .detail-go{padding:13px}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
 <div class="app">
   <aside>
-    <div class="eyebrow">PICNIC FIELD GUIDE · 2026</div>
-    <h1 class="brand">雙北草地<br>野餐地圖</h1>
-    <p class="intro">專挑平地、好抵達、適合鋪墊子的綠地。先選你在意的交通方式，再看哪一片草地最適合今天的野餐。</p>
-    <div class="summary"><div><strong id="count">8</strong><span>個推薦地點</span></div><div><strong>2</strong><span>個城市</span></div><div><strong>0–15′</strong><span>出站步行</span></div></div>
-    <div class="filter-title">區域</div><div class="chips" id="areas"><button class="chip active" data-area="all">全部</button><button class="chip" data-area="台北">台北市</button><button class="chip" data-area="新北">新北市</button></div>
-    <div class="filter-title">交通便利度</div><div class="chips" id="transit"><button class="chip active" data-transit="all">不限</button><button class="chip" data-transit="metro">捷運出站</button><button class="chip" data-transit="bus">公車／轉乘</button></div>
-    <div class="spots" id="spots"></div>
-    <section class="live" aria-live="polite">
-      <h2>每週更新資訊</h2>
-      <p id="update-time">載入更新資料中…</p>
-      <div id="weather-feed" class="forecast-list"></div>
-      <p>天氣來源：<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>（CC BY 4.0）。</p>
-      <h2>官方公園公告</h2>
-      <ul id="notice-feed"><li>載入中…</li></ul>
-      <p>天氣為參考預報；公告不代表即時開園狀態，出發前請以官方資訊為準。</p>
+    <section class="now" aria-live="polite">
+      <div class="tools">
+        <button type="button" class="theme" id="lang" aria-label="Switch language／切換語言"></button>
+        <button type="button" class="theme" id="theme" aria-label="切換深色或淺色版"></button>
+      </div>
+      <small id="now-label">目前地點</small>
+      <strong id="now-name"></strong>
+      <p id="now-tip"></p>
     </section>
-    <div class="source">資料整理自臺北市政府、新北市政府與雙北捷運資訊；出發前仍建議點選「導航」確認最新步行路線與開放狀況。</div>
+    <header class="head">
+      <div class="eyebrow">🧺 PICNIC FIELD GUIDE · 2026</div>
+      <h1 class="brand" data-en="Taiwan Picnic <br>Lawn Map">六都草地<br>野餐地圖</h1>
+      <p class="intro" data-en="Flat green spaces where you can spread a mat 🌿 Places you can reach by train or bus come first, plus a few big lawns that are easier by car or scooter. Pick a city and how you want to get there.">專挑平地、適合鋪墊子的綠地 🌿 搭車就能到的排前面，也收了開車或騎車才方便的大草地。先選城市和交通方式，再看哪一片最適合今天的野餐。</p>
+      <div class="summary"><div><strong id="count">0</strong><span id="count-label">個推薦地點</span></div><div><strong id="total">0</strong><span data-en="spots in six cities">六都總地點</span></div><div><strong>0–15′</strong><span data-en="min walk to the lawn">分鐘走到草地</span></div></div>
+      <nav class="cities" id="cities" aria-label="選擇城市 Choose a city"></nav>
+    </header>
+    <div class="panel">
+      <div class="filter-title" data-en="🧭 Getting there">🧭 怎麼去</div>
+      <div class="chips" id="transit"><button class="chip active" data-transit="all" data-en="🌿 Any">🌿 不限</button><button class="chip" data-transit="metro" data-en="🚇 Walk from a station">🚇 車站步行可到</button><button class="chip" data-transit="bus" data-en="🚌 Bus / transfer">🚌 公車／轉乘</button><button class="chip" data-transit="drive" data-en="🚗 Car / scooter">🚗 開車／騎車</button></div>
+      <div class="spots" id="spots"></div>
+      <section class="live">
+        <div id="notice-box" hidden><h2 data-en="📢 Official park notices (in Chinese)">📢 官方公園公告</h2>
+        <ul id="notice-feed"></ul></div>
+        <p><span data-en="Weather is a reference forecast">天氣為參考預報</span><span id="weather-source"></span><span data-en=". Notices do not show live opening status; check official sources before you go.">；公告不代表即時開園狀態，出發前請以官方資訊為準。</span></p>
+      </section>
+      <div class="source" data-en="Spot information is compiled from public information of the city governments, metro companies and Taiwan Railway. Coastlines, rivers, railways, metro lines and city boundaries are from <a href=&quot;https://www.openstreetmap.org/copyright&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;>© OpenStreetMap contributors</a>. Tap “Directions” before you leave to check the latest route and opening status.">景點資料整理自各市政府、捷運公司與臺鐵的公開資訊；地圖上的海岸、河流、鐵路、捷運線與市界取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 貢獻者</a>。出發前仍建議點選「導航」確認最新步行路線與開放狀況。</div>
+    </div>
   </aside>
-  <main><div id="map" aria-label="雙北草地野餐地圖"></div><div class="map-header"><h2>把野餐墊鋪在城市裡</h2><p>點地圖上的綠色標記，查看草地特色與交通方式。</p></div><div class="legend"><div><i class="dot metro"></i>捷運出站即到／短程步行</div><div><i class="dot bus"></i>公車或轉乘較方便</div></div></main>
+  <main>
+    <div class="ticker" id="ticker" role="region" aria-label="天氣預報">
+      <div class="ticker-label">🌤️ <span id="weather-title">七日天氣</span></div>
+      <div class="ticker-view"><div class="ticker-track" id="ticker-track"></div></div>
+    </div>
+    <div class="mapbox">
+    <div class="stage">
+      <section class="geo" id="geo" aria-label="野餐地點位置圖">
+        <div class="geo-inner" id="geo-inner">
+          <svg id="base" aria-hidden="true"></svg>
+          <div id="geo-layer">
+            <div id="places"></div>
+            <div id="map-pins"></div>
+          </div>
+        </div>
+        <span class="place north" data-en="N ↑">北 ↑</span>
+        <div class="zoom" id="zoom">
+          <button type="button" data-zoom="in" aria-label="放大 Zoom in" title="放大 Zoom in">＋</button>
+          <button type="button" data-zoom="out" aria-label="縮小 Zoom out" title="縮小 Zoom out">－</button>
+          <button type="button" data-zoom="reset" aria-label="還原大小 Reset" title="還原大小 Reset">⟲</button>
+          <button type="button" data-zoom="taiwan" class="wide" title="看全臺灣六都的地點 Show all of Taiwan" data-en="All">全臺</button>
+        </div>
+      </section>
+    </div>
+    <div class="map-note"><h2 id="map-title">野餐地點位置圖</h2><p id="map-hint"></p></div>
+    <div class="legend"><div><i class="dot metro"></i><span data-en="Walk from a station">車站步行可到</span></div><div><i class="dot bus"></i><span data-en="Bus / transfer">公車／轉乘</span></div><div><i class="dot drive"></i><span data-en="Car / scooter">開車／騎車</span></div><div><i class="rail"></i><span data-en="Metro / light rail">捷運／輕軌</span></div><div><i class="rail tra"></i><span data-en="Railway / HSR">臺鐵／高鐵</span></div></div>
+    <section class="detail" id="detail" hidden aria-live="polite"></section>
+    </div>
+  </main>
 </div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="geo.js"></script>
+<script src="data/updates.js"></script>
 <script src="spots.js"></script>
+<script src="spots.en.js"></script>
 <script>
-// 景點資料獨立放在 spots.js，更新景點時只需修改該檔案。
-const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const map=L.map('map',{zoomControl:false}).setView([25.055,121.53],12); L.control.zoom({position:'bottomright'}).addTo(map);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
-const markers=new Map();
-spots.forEach(s=>{const icon=L.divIcon({className:'',html:`<div class="custom-pin" style="background:${s.transit==='metro'?'#2f775c':'#e78668'}"><span>✦</span></div>`,iconSize:[34,34],iconAnchor:[6,32],popupAnchor:[12,-30]});const marker=L.marker([s.lat,s.lng],{icon}).addTo(map);marker.bindPopup(`<div class="popup"><h3>${escapeHtml(s.name)}</h3><p>${escapeHtml(s.desc)}</p><p><b>交通：</b>${escapeHtml(s.station)}（${escapeHtml(s.walk)}）</p><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener noreferrer">開啟導航 ↗</a></div>`);markers.set(s.id,marker);});
-let area='all',transit='all';const list=document.getElementById('spots');function render(){const visible=spots.filter(s=>(area==='all'||s.area===area)&&(transit==='all'||s.transit===transit));document.getElementById('count').textContent=visible.length;list.innerHTML=visible.map(s=>`<article class="spot" data-id="${escapeHtml(s.id)}"><div class="spot-top"><h3>${escapeHtml(s.name)}</h3><span class="tag">${escapeHtml(s.tag)}</span></div><p>${escapeHtml(s.desc)}</p><div class="spot-meta"><span>📍 ${escapeHtml(s.area)}市</span><span>🚶 ${escapeHtml(s.walk)}</span></div><a class="route" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener noreferrer">看導航 ↗</a></article>`).join('');document.querySelectorAll('.spot').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('a'))return;const s=spots.find(x=>x.id===el.dataset.id);markers.get(s.id).openPopup();map.flyTo([s.lat,s.lng],14,{duration:.7});document.querySelectorAll('.spot').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');}));}
-document.querySelectorAll('#areas .chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#areas .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');area=b.dataset.area;render();}));document.querySelectorAll('#transit .chip').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#transit .chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');transit=b.dataset.transit;render();}));render();
-function addText(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.appendChild(node);return node;}
-async function loadWeeklyUpdates(){const time=document.getElementById('update-time'),weather=document.getElementById('weather-feed'),notices=document.getElementById('notice-feed');try{const response=await fetch('data/updates.json',{cache:'no-store'});if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();if(!Array.isArray(data.weather)||!Array.isArray(data.notices))throw new Error('更新資料格式不正確');const updated=new Date(data.updatedAt);if(Number.isNaN(updated.getTime()))throw new Error('更新時間格式不正確');time.textContent=`資料更新：${updated.toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}${Date.now()-updated.getTime()>10*24*60*60*1000?'（資料已超過 10 天，請重新確認）':''}`;weather.replaceChildren();data.weather.forEach(place=>{const detail=document.createElement('details');addText(detail,'summary',`${place.name}｜未來 7 日預報`);const body=document.createElement('div');place.days.forEach(day=>addText(body,'p',`${day.date}：${day.minC}–${day.maxC}°C，降雨機率 ${day.rainProbability}%`));detail.appendChild(body);weather.appendChild(detail);});notices.replaceChildren();data.notices.forEach(item=>{const url=new URL(item.url);if(url.protocol!=='https:'||!['pkl.gov.taipei','www.hrcm.ntpc.gov.tw'].includes(url.hostname))return;const li=document.createElement('li'),a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=`${item.city}｜${item.title}`;li.appendChild(a);notices.appendChild(li);});if(!notices.children.length)addText(notices,'li','目前沒有擷取到相關公告，請直接查看官方網站。');}catch(error){time.textContent='更新資料暫時無法載入；請稍後重試或查看官方網站。';weather.replaceChildren();notices.replaceChildren();addText(notices,'li',String(error.message||error));}}
-loadWeeklyUpdates();
+// 景點與城市清單在 spots.js；地圖底圖在 geo.js，由 scripts/build_geo.py 產生。
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const mapsUrl = s => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${s.lat},${s.lng}`)}`;
+const $ = id => document.getElementById(id);
+const W = GEO.width, H = GEO.height;
+
+// ── 語言 ─────────────────────────────────────────────
+// 中文是正本；英文的景點文字和地名在 spots.en.js。L('中文', 'English') 依目前語言挑一個。
+const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+const L = (zh, en) => lang === 'en' ? en : zh;
+const EN_DATA = typeof EN === 'object' ? EN : {regions: {}, spots: {}, places: {}};
+const tx = (s, field) => (lang === 'en' && EN_DATA.spots[s.id] && EN_DATA.spots[s.id][field]) || s[field] || '';
+const rt = r => (lang === 'en' && EN_DATA.regions[r.id]) || r.title;
+const placeName = name => lang === 'en' ? EN_DATA.places[name] : name;      // 英文版沒有翻譯的地名就不顯示
+const nSpots = n => L(`${n} 處`, `${n} ${n === 1 ? 'spot' : 'spots'}`);
+if (lang === 'en') {
+  document.title = 'Taiwan Picnic Lawn Map';
+  document.querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.dataset.en; });
+}
+
+// 只留下有景點、也有底圖的城市；景點在各自城市裡從 1 開始編號。
+const cities = regions.filter(r => GEO.regions[r.id] && spots.some(s => r.areas.includes(s.area)));
+cities.forEach(r => {
+  r.spots = spots.filter(s => r.areas.includes(s.area));
+  r.spots.forEach((s, i) => { s.no = i + 1; s.region = r.id; });
+});
+
+// 三種交通方式：車站步行、公車或轉乘、開車或騎車。
+const KIND = {metro: {cls: 'metro', icon: '🚇', how: L('怎麼去', 'Getting there')}, bus: {cls: 'bus', icon: '🚌', how: L('怎麼去', 'Getting there')}, drive: {cls: 'drive', icon: '🅿️', how: L('停車', 'Parking')}};
+const kind = s => KIND[s.transit] || KIND.bus;
+const numClass = s => kind(s).cls === 'metro' ? '' : kind(s).cls;
+
+// 全臺灣總覽也當成一個「城市」，裡面是六都全部的地點。
+const overview = {id: 'taiwan', title: '全臺灣', overview: true, areas: cities.flatMap(r => r.areas), spots: cities.flatMap(r => r.spots)};
+const cityOf = s => cities.find(r => r.id === s.region);
+
+let region = cities[0], transit = 'all', selected = null;
+const geo = () => region.overview ? GEO.taiwan : GEO.regions[region.id];
+const toPercent = (lat, lng) => {
+  const box = geo().bbox;
+  return {
+    x: (lng - box.west) / (box.east - box.west) * 100,
+    y: (box.north - lat) / (box.north - box.south) * 100
+  };
+};
+
+// ── 底圖 ─────────────────────────────────────────────
+// 深色版的底圖顏色：把淺色版的每個顏色換成對應的深色。捷運線的顏色不換。
+const DARK_MAP = {'#e9e4d0': '#1a2420', '#f6f2e3': '#27352e', '#c9bb97': '#5a6c61', '#cfe4e8': '#12262d', '#9fcbd8': '#3b6f80', '#d3e8e9': '#2a5563', '#c3dfe5': '#1c3a44',
+  '#cfe2c2': '#2f4a36', '#b5d6a8': '#3f7049', '#fffdf8': '#1a2420', '#8c948e': '#7d8a83', '#5d6b63': '#b9c6be', '#f1eddc': '#27352e', '#cfe4bd': '#35553d', '#16322a': '#b9c6be'};
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+const themed = html => isDark() ? html.replace(/#[0-9a-f]{6}/g, c => DARK_MAP[c] || c) : html;
+function drawOverview() {
+  const g = geo();
+  // 城市名牌排在左邊海面上，由北到南；用細線連到各城市的地點中心。
+  const centre = r => {
+    const lat = r.spots.reduce((sum, s) => sum + s.lat, 0) / r.spots.length;
+    const lng = r.spots.reduce((sum, s) => sum + s.lng, 0) / r.spots.length;
+    return toPercent(lat, lng);
+  };
+  const ordered = cities.map(r => ({r, c: centre(r)})).sort((a, b) => a.c.y - b.c.y);
+  // 名牌放在各城市的左邊；城市靠太近時（臺北、新北、桃園）往下錯開。
+  ordered.forEach((item, i) => {
+    item.y = Math.max(i ? ordered[i - 1].y + 9.5 : 6, item.c.y - (i ? 0 : 4));
+    item.x = Math.max(16, item.c.x - 13);
+  });
+  const lines = ordered.map(({c, x, y}) =>
+    `<path d="M${x * W / 100 + 3},${(y * H / 100).toFixed(1)} L${(c.x * W / 100).toFixed(1)},${(c.y * H / 100).toFixed(1)}" stroke="#16322a" style="stroke-width:calc(1.1px / var(--zs,1))" stroke-dasharray="2 4" opacity=".5" fill="none"/>`).join('');
+  const svg = $('base');
+  svg.innerHTML = themed(
+    `<defs><clipPath id="land-clip"><path d="${g.land}"/></clipPath></defs>` +
+    `<rect width="${W}" height="${H}" fill="#cfe4e8"/>` +
+    `<path d="${g.land}" fill="#f1eddc" stroke="#9fcbd8" style="stroke-width:calc(1.2px / var(--zs,1))"/>` +
+    `<g clip-path="url(#land-clip)">${cities.map(r => g.cities[r.id] ? `<path class="city-area" data-region="${escapeHtml(r.id)}" d="${g.cities[r.id]}" fill="#cfe4bd" fill-rule="evenodd" stroke="#fffdf8" style="stroke-width:calc(.8px / var(--zs,1))"><title>${escapeHtml(rt(r))}</title></path>` : '').join('')}</g>` +
+    lines);
+  $('places').innerHTML = ordered.map(({r, x, y}) =>
+    `<button type="button" class="city-chip" data-region="${escapeHtml(r.id)}" style="left:${x}%;top:${y}%">${escapeHtml(rt(r))}<small>${nSpots(r.spots.length)}</small></button>`).join('');
+  $('map-title').textContent = L('全臺灣六都野餐地點', 'Picnic lawns in Taiwan’s six cities');
+  $('map-hint').textContent = L('點城市的範圍、名稱或圓點，進入那個城市的地圖。可以用滾輪、兩指或右上角的按鈕縮放。', 'Tap a city’s area, its name or a dot to open that city. Zoom with the wheel, two fingers or the buttons at the top right.');
+  $('geo').setAttribute('aria-label', L('全臺灣六都野餐地點位置圖', 'Map of picnic lawns in Taiwan’s six cities'));
+}
+
+function drawBase() {
+  const inner = $('geo-inner');
+  inner.classList.remove('fade'); void inner.offsetWidth; inner.classList.add('fade');   // 換圖時淡入
+  resetView();
+  if (region.overview) { drawOverview(); return; }
+  const g = geo();
+  const grass = region.spots.filter(s => !s.far).map(s => {
+    const p = toPercent(s.lat, s.lng);
+    return `<circle cx="${(p.x * W / 100).toFixed(1)}" cy="${(p.y * H / 100).toFixed(1)}" r="21" fill="#b5d6a8" opacity=".55"/>`;
+  }).join('');
+  const rivers = g.rivers.map(r => `<path d="${r.d}" stroke="#9fcbd8" style="stroke-width:calc(${r.w}px / var(--zs,1))"/>`).join('') +
+    g.rivers.filter(r => r.w > 3).map(r => `<path d="${r.d}" stroke="#d3e8e9" style="stroke-width:calc(${r.w - 3}px / var(--zs,1))"/>`).join('');
+  const rail = g.rail ? `<path d="${g.rail}" stroke="#fffdf8" style="stroke-width:calc(3.6px / var(--zs,1))"/><path d="${g.rail}" stroke="#8c948e" style="stroke-width:calc(1.7px / var(--zs,1))"/><path d="${g.rail}" stroke="#fffdf8" style="stroke-width:calc(.8px / var(--zs,1))" stroke-dasharray="4 4" stroke-linecap="butt"/>` : '';
+  const metro = g.metro.map(m => `<path d="${m.d}" stroke="#fffdf8" style="stroke-width:calc(5.5px / var(--zs,1))"/>`).join('') +
+    g.metro.map(m => `<path d="${m.d}" stroke="${m.color}" style="stroke-width:calc(2.6px / var(--zs,1))" opacity=".62"/>`).join('');
+  const stations = g.stations.map(st => `<circle cx="${st.x}" cy="${st.y}" r="4.2" fill="#fffdf8" stroke="#5d6b63" style="r:calc(4.2px / var(--zs,1));stroke-width:calc(1.6px / var(--zs,1))"/>`).join('');
+  const svg = $('base');
+  svg.innerHTML = themed(
+    `<rect width="${W}" height="${H}" fill="#e9e4d0"/>` +
+    `<path d="${g.highlight}" fill="#f6f2e3" fill-rule="evenodd" stroke="#c9bb97" style="stroke-width:calc(1.6px / var(--zs,1))" stroke-dasharray="5 6"/>` +
+    (g.sea ? `<path d="${g.sea}" fill="#cfe4e8" fill-rule="evenodd" stroke="#9fcbd8" style="stroke-width:calc(1.4px / var(--zs,1))"/>` : '') +
+    (g.islands ? `<path d="${g.islands}" fill="#f6f2e3" stroke="#9fcbd8" style="stroke-width:calc(1.2px / var(--zs,1))"/>` : '') +
+    (g.lakes ? `<path d="${g.lakes}" fill="#c3dfe5" stroke="#9fcbd8" style="stroke-width:calc(.8px / var(--zs,1))"/>` : '') +
+    (g.greens ? `<path d="${g.greens}" fill="none" stroke="#cfe2c2" style="stroke-width:calc(20px / var(--zs,1))" stroke-linecap="round" stroke-linejoin="round"/>` : '') +
+    grass +
+    `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${rivers}${rail}${metro}</g>` +
+    stations);
+
+  // 地名、河名、站名：用百分比定位，會跟著地圖縮放。
+  const html = g.labels.filter(l => placeName(l.name)).map(l => {
+    const p = toPercent(l.lat, l.lng);
+    return `<span class="place" style="left:${p.x}%;top:${p.y}%">${escapeHtml(placeName(l.name))}</span>`;
+  }).concat(g.rivers.filter(r => r.lx != null && placeName(r.name)).map(r =>
+    `<span class="place water" style="left:${r.lx / W * 100}%;top:${r.ly / H * 100}%">${escapeHtml(placeName(r.name))}</span>`
+  )).concat(g.stations.filter(st => st.label !== 'none' && placeName(st.name)).map(st =>
+    `<span class="place station${st.label === 'top' ? ' top' : ''}" style="left:${st.x / W * 100}%;top:${st.y / H * 100}%">${escapeHtml(placeName(st.name))}</span>`
+  ));
+  $('places').innerHTML = html.join('');
+  $('map-hint').textContent = L('河流、鐵路與捷運線依實際位置簡化繪製，不是導航地圖。點編號看交通方式與導航；點空白處看全臺灣；可以縮放和拖曳。', 'Rivers, railways and metro lines are simplified from their real positions; this is not a navigation map. Tap a number for directions, tap an empty area for all of Taiwan, and zoom or drag as you like.');
+  $('map-title').textContent = L(`${region.title}野餐地點位置圖`, `Picnic lawns in ${rt(region)}`);
+  $('geo').setAttribute('aria-label', L(`${region.title}野餐地點位置圖`, `Map of picnic lawns in ${rt(region)}`));
+}
+
+// ── 城市、清單、標記、詳細資訊 ───────────────────────
+const visibleSpots = () => region.spots.filter(s => transit === 'all' || s.transit === transit);
+
+function renderCities() {
+  $('cities').innerHTML = [overview].concat(cities).map(r =>
+    `<button type="button" class="city${r.overview ? ' all' : ''}${r === region ? ' active' : ''}" data-region="${escapeHtml(r.id)}">${escapeHtml(rt(r))}<small>${nSpots(r.spots.length)}</small></button>`
+  ).join('');
+  $('total').textContent = spots.filter(s => s.region).length;
+  $('count-label').textContent = L(`個${region.title}地點`, `spots in ${rt(region)}`);
+}
+
+function setRegion(next, keepSelection) {
+  region = next;
+  if (!keepSelection) selected = null;
+  renderCities();
+  drawBase();
+  render();
+}
+
+function render() {
+  const visible = visibleSpots();
+  if (selected && !visible.some(s => s.id === selected)) selected = null;
+  $('count').textContent = visible.length;
+  const card = s => `
+    <article class="spot${s.id === selected ? ' selected' : ''}" data-id="${escapeHtml(s.id)}">
+      <div class="spot-top"><span class="num ${numClass(s)}">${s.no}</span><h3>${escapeHtml(tx(s, 'name'))}</h3><span class="tag">${escapeHtml(tx(s, 'tag'))}</span></div>
+      <p>${escapeHtml(tx(s, 'desc'))}</p>
+      <div class="spot-meta"><span>📍 ${escapeHtml(L(`${s.area}市${s.district || ''}`, `${tx(s, 'district')}, ${rt(cityOf(s))}`))}　🚶 ${escapeHtml(tx(s, 'walk'))}</span><span>${kind(s).icon} ${escapeHtml(tx(s, 'station'))}</span></div>
+      <a class="route" href="${mapsUrl(s)}" target="_blank" rel="noopener noreferrer">${L('🧭 Google 地圖導航 ↗', '🧭 Directions in Google Maps ↗')}</a>
+    </article>`;
+  // 全臺灣總覽時，清單依城市分組。
+  const groups = region.overview ? cities.map(r => [r, visible.filter(s => s.region === r.id)]).filter(([, list]) => list.length) : [[null, visible]];
+  $('spots').innerHTML = visible.length
+    ? groups.map(([r, list]) => (r ? `<h4 class="group">${escapeHtml(rt(r))}<small>${nSpots(list.length)}</small></h4>` : '') + list.map(card).join('')).join('')
+    : `<p class="empty">${L('這個組合目前沒有地點，換個條件看看。', 'No spots match this choice yet. Try another one.')}</p>`;
+  $('map-pins').innerHTML = visible.map(s => {
+    let p = toPercent(s.lat, s.lng);
+    // 太遠、落在這張地圖外面的景點：貼在地圖邊緣，用箭頭指出方向。
+    const outside = !region.overview && (p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100);
+    let arrow = '';
+    if (outside) {
+      const dx = p.x - 50, dy = (p.y - 50) * H / W;
+      arrow = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'][(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+      p = {x: Math.min(96.5, Math.max(3.5, p.x)), y: Math.min(94, Math.max(6, p.y))};
+    }
+    const cls = [kind(s).cls, outside ? (p.x > 50 ? 'label-left' : '') : (s.label === 'left' ? 'label-left' : ''), outside ? 'edge' : '', s.id === selected ? 'selected' : '', region.overview ? 'mini' : ''].join(' ');
+    const name = outside ? `${tx(s, 'name')}（${tx(s, 'far')} ${arrow}）` : tx(s, 'name');
+    return `<button type="button" class="map-pin ${cls}" data-id="${escapeHtml(s.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${escapeHtml(name)}${L('：看交通方式與導航', ': how to get there')}"><span class="map-pin-dot">${outside ? arrow : s.no}</span><span class="map-pin-name">${escapeHtml(name)}</span></button>`;
+  }).join('');
+  renderDetail();
+  renderWeather();
+  renderNotices();
+}
+
+function renderDetail() {
+  const detail = $('detail');
+  const s = spots.find(x => x.id === selected);
+  detail.hidden = !s;
+  if (!s) { detail.innerHTML = ''; return; }
+  detail.innerHTML = `
+    <button type="button" class="detail-close" aria-label="${L('關閉', 'Close')}">×</button>
+    <div class="detail-top"><span class="num ${numClass(s)}">${s.no}</span><h3>${escapeHtml(tx(s, 'name'))}</h3></div>
+    <p>${escapeHtml(tx(s, 'desc'))}</p>
+    <dl><dt>🌿 ${L('特色', 'Feel')}</dt><dd>${escapeHtml(tx(s, 'tag'))}</dd><dt>${kind(s).icon} ${kind(s).how}</dt><dd>${escapeHtml(tx(s, 'station'))}</dd><dt>🚶 ${L('最後一段', 'Last stretch')}</dt><dd>${escapeHtml(tx(s, 'walk'))}</dd>${tx(s, 'note') ? `<dt>⚠️ ${L('注意', 'Note')}</dt><dd>${escapeHtml(tx(s, 'note'))}</dd>` : ''}</dl>
+    <a class="detail-go" href="${mapsUrl(s)}" target="_blank" rel="noopener noreferrer">${L('🧭 用 Google 地圖導航 ↗', '🧭 Directions in Google Maps ↗')}</a>`;
+}
+
+function select(id, from) {
+  if (region.overview) {                         // 在全臺灣總覽點地點：進入那個城市並選起來
+    selected = id;
+    setRegion(cityOf(spots.find(s => s.id === id)), true);
+    return;
+  }
+  selected = selected === id && from === 'pin' ? null : id;
+  render();
+  if (!selected) return;
+  const narrow = getComputedStyle(document.querySelector('aside')).display === 'contents';   // 目前是不是單欄版面
+  if (from === 'list' && narrow) $('geo').scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (from === 'pin' && !narrow) document.querySelector(`.spot[data-id="${selected}"]`)?.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+$('cities').addEventListener('click', e => {
+  const button = e.target.closest('.city');
+  const next = button && [overview].concat(cities).find(r => r.id === button.dataset.region);
+  if (next && next !== region) setRegion(next);
+});
+$('base').addEventListener('click', e => {       // 全臺灣總覽：點某個直轄市的範圍就進入那個城市
+  const area = e.target.closest('.city-area');
+  const next = area && cities.find(r => r.id === area.dataset.region);
+  if (next) setRegion(next);
+});
+$('places').addEventListener('click', e => {
+  const chip = e.target.closest('.city-chip');
+  const next = chip && cities.find(r => r.id === chip.dataset.region);
+  if (next) setRegion(next);
+});
+
+// ── 縮放與拖曳 ───────────────────────────────────────
+// view.k 是放大倍數；x、y 是地圖左上角的位移（以地圖寬高為 1）。
+const view = {k: 1, x: 0, y: 0};
+const MAX_ZOOM = 8;
+const shown = {k: 1, x: 0, y: 0};                 // 畫面上目前實際畫出來的狀態（動畫中會和 view 不同）
+let zoomTimer = 0, zoomFallback = 0;
+function paintView(v) {
+  shown.k = v.k; shown.x = v.x; shown.y = v.y;
+  const svg = $('base'), layer = $('geo-layer');
+  svg.setAttribute('viewBox', `${(-v.x / v.k * W).toFixed(2)} ${(-v.y / v.k * H).toFixed(2)} ${(W / v.k).toFixed(2)} ${(H / v.k).toFixed(2)}`);
+  svg.style.setProperty('--zs', Math.pow(v.k, 0.75).toFixed(3));      // 線條粗細只跟著放大一點點
+  layer.style.left = `${v.x * 100}%`; layer.style.top = `${v.y * 100}%`;
+  layer.style.width = layer.style.height = `${v.k * 100}%`;
+}
+function applyView(smooth) {
+  view.k = Math.min(MAX_ZOOM, Math.max(1, view.k));
+  view.x = Math.min(0, Math.max(1 - view.k, view.x));      // 不讓地圖被拖出框外
+  view.y = Math.min(0, Math.max(1 - view.k, view.y));
+  cancelAnimationFrame(zoomTimer); clearTimeout(zoomFallback);
+  if (smooth) {                                  // 按按鈕時用四分之一秒滑過去
+    const from = {...shown}, to = {...view}, began = performance.now();
+    const step = time => {
+      const t = Math.min(1, (time - began) / 260), e = 1 - Math.pow(1 - t, 3);
+      paintView({k: from.k + (to.k - from.k) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e});
+      if (t < 1) zoomTimer = requestAnimationFrame(step);
+    };
+    zoomTimer = requestAnimationFrame(step);
+    zoomFallback = setTimeout(() => { cancelAnimationFrame(zoomTimer); paintView(to); }, 320);   // 分頁在背景時動畫不會跑，保底畫到終點
+  } else paintView(view);
+  $('geo').classList.toggle('zoomed', view.k > 1.01);
+  document.querySelector('[data-zoom="in"]').disabled = view.k >= MAX_ZOOM;
+  document.querySelector('[data-zoom="out"]').disabled = view.k <= 1;
+  document.querySelector('[data-zoom="reset"]').disabled = view.k <= 1;
+  document.querySelector('[data-zoom="taiwan"]').disabled = !!region.overview;
+}
+function resetView() { view.k = 1; view.x = 0; view.y = 0; applyView(false); }
+// 以畫面上的 (fx, fy)（0–1）為中心放大或縮小。
+function zoomAt(factor, fx, fy, smooth) {
+  const k = Math.min(MAX_ZOOM, Math.max(1, view.k * factor));
+  view.x = fx - (fx - view.x) * (k / view.k);
+  view.y = fy - (fy - view.y) * (k / view.k);
+  view.k = k;
+  applyView(smooth);
+}
+(function () {
+  const box = $('geo');
+  const fraction = e => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  const pointers = new Map();
+  let moved = 0, start = null, pinch = null, suppressClick = false;
+
+  box.addEventListener('wheel', e => {
+    e.preventDefault();
+    const [fx, fy] = fraction(e);
+    zoomAt(Math.exp(-e.deltaY * 0.0016), fx, fy, false);
+  }, {passive: false});
+
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('.zoom')) return;
+    pointers.set(e.pointerId, e);
+    if (pointers.size === 1) { moved = 0; start = {x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, target: e.target, time: Date.now()}; }
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), k: view.k};
+      moved = 99;
+    }
+  });
+  box.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, e);
+    const r = box.getBoundingClientRect();
+    if (pointers.size === 2 && pinch) {            // 兩指縮放
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      const fx = ((a.clientX + b.clientX) / 2 - r.left) / r.width, fy = ((a.clientY + b.clientY) / 2 - r.top) / r.height;
+      zoomAt((pinch.k * d / pinch.d) / view.k, fx, fy, false);
+      return;
+    }
+    if (pointers.size !== 1 || !start) return;
+    moved = Math.max(moved, Math.hypot(e.clientX - start.x, e.clientY - start.y));
+    if (moved > 6 && view.k > 1) {                 // 放大後才能拖曳
+      if (!box.classList.contains('dragging')) { box.classList.add('dragging'); try { box.setPointerCapture(e.pointerId); } catch (error) {} }
+      view.x = start.vx + (e.clientX - start.x) / r.width;
+      view.y = start.vy + (e.clientY - start.y) / r.height;
+      applyView(false);
+    }
+  });
+  const finish = e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size) return;
+    box.classList.remove('dragging');
+    const blank = start && !start.target.closest('.map-pin,.city-chip,.zoom');
+    if (moved > 6) suppressClick = true;           // 拖曳或縮放結束，不算點擊
+    else if (e.type === 'pointerup' && blank && !region.overview && Date.now() - start.time < 600) setRegion(overview);   // 點空白處：看全臺灣
+    start = null;
+    setTimeout(() => { suppressClick = false; }, 0);
+  };
+  box.addEventListener('pointerup', finish);
+  box.addEventListener('pointercancel', finish);
+  box.addEventListener('click', e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  $('zoom').addEventListener('click', e => {
+    const action = e.target.closest('button')?.dataset.zoom;
+    if (action === 'in') zoomAt(1.6, .5, .5, true);
+    if (action === 'out') zoomAt(1 / 1.6, .5, .5, true);
+    if (action === 'reset') { view.k = 1; view.x = 0; view.y = 0; applyView(true); }
+    if (action === 'taiwan' && !region.overview) setRegion(overview);
+  });
+})();
+$('spots').addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const card = e.target.closest('.spot');
+  if (card) select(card.dataset.id, 'list');
+});
+$('map-pins').addEventListener('click', e => {
+  const pin = e.target.closest('.map-pin');
+  if (pin) select(pin.dataset.id, 'pin');
+});
+$('detail').addEventListener('click', e => {
+  if (e.target.closest('.detail-close')) { selected = null; render(); }
+});
+document.querySelectorAll('#transit .chip').forEach(chip => chip.addEventListener('click', () => {
+  document.querySelectorAll('#transit .chip').forEach(x => x.classList.remove('active'));
+  chip.classList.add('active');
+  transit = chip.dataset.transit;
+  render();
+}));
+
+// ── 天氣與公告（data/updates.js，由 scripts/update_data.py 產生）──
+let updates = null, updatesError = '';
+const taipeiToday = () => new Date().toLocaleDateString('sv-SE', {timeZone: 'Asia/Taipei'});
+
+let updatedText = '';
+function renderWeather() {
+  const title = $('weather-title'), track = $('ticker-track');
+  // 左欄最上方：名稱和推薦野餐日。
+  const now = (labelText, name, tipHtml) => { $('now-label').textContent = labelText; $('now-name').textContent = name; $('now-tip').innerHTML = tipHtml; };
+  const show = items => {                       // 內容放兩份，滾到一半剛好接回開頭
+    const html = items.join('');
+    track.innerHTML = html + `<span aria-hidden="true" style="display:contents">${html}</span>`;
+    track.style.setProperty('--ticker-time', `${Math.max(24, items.length * 5)}s`);
+  };
+  const note = text => `<span class="ticker-item meta">${escapeHtml(text)}</span>`;
+  const today = taipeiToday();
+  const label = d => d.date === today ? L('今天', 'Today') : new Date(`${d.date}T12:00:00+08:00`).toLocaleDateString(L('zh-TW', 'en-US'), {weekday: 'short', timeZone: 'Asia/Taipei'});
+  const wxText = d => lang === 'zh' && d.wx ? d.wx : '';          // 氣象署的天氣描述只有中文，英文版用圖示表示
+  const shortDate = d => `${Number(d.date.slice(5, 7))}/${Number(d.date.slice(8, 10))}`;
+  const rainOf = d => d.rainProbability == null ? null : Number(d.rainProbability);
+  const iconOf = d => {
+    const wx = String(d.wx || ''), rain = rainOf(d);
+    if (wx) return /雷/.test(wx) ? '⛈️' : /雨/.test(wx) ? '🌧️' : /晴/.test(wx) ? (/雲/.test(wx) ? '🌤️' : '☀️') : /陰/.test(wx) ? '☁️' : '⛅';
+    return rain == null ? '⛅' : rain <= 20 ? '☀️' : rain <= 50 ? '⛅' : '🌧️';
+  };
+  const isGood = d => rainOf(d) != null && rainOf(d) <= 20 && !/雨|雷/.test(String(d.wx || ''));
+  const dayItem = (head, sub, d) => {
+    const rain = rainOf(d);
+    return `<span class="ticker-item${isGood(d) ? ' good' : ''}"><b>${escapeHtml(head)}<span>${escapeHtml(sub)}</span></b><i>${iconOf(d)}</i>${wxText(d) ? escapeHtml(wxText(d)) + ' ' : ''}${Number(d.minC)}–${Number(d.maxC)}°C<small>${L('降雨', 'Rain')} ${rain == null ? '—' : rain + '%'}</small></span>`;
+  };
+  const waiting = [note(updatesError || L('天氣資料載入中…', 'Loading weather…')), note(L('出發前請再確認當地天氣', 'Check the local weather before you go'))];
+
+  if (region.overview) {                         // 全臺灣：每個城市今天（或最近一天）的天氣
+    title.textContent = L('六都今日天氣', 'Today in six cities');
+    const name = L(`全臺灣六都・${region.spots.length} 處草地`, `Six cities · ${region.spots.length} lawns`);
+    if (!updates) { now(L('🗾 目前範圍', '🗾 Showing'), name, escapeHtml(updatesError)); show(waiting); return; }
+    const forecasts = cities.map(r => [r, (updates.weather.find(w => w.name === r.spots[0].name) || {days: []}).days.filter(d => d.date >= today)]);
+    const items = forecasts.filter(([, days]) => days.length).map(([r, days]) => dayItem(rt(r), label(days[0]), days[0]));
+    // 六都都不太會下雨的那一天：取各城市降雨機率的最大值，挑最小的日子。
+    const dates = [...new Set(forecasts.flatMap(([, days]) => days.map(d => d.date)))].sort();
+    const worst = date => Math.max(...forecasts.map(([, days]) => { const d = days.find(x => x.date === date); return d && rainOf(d) != null ? rainOf(d) : 100; }));
+    const bestDate = dates.length ? dates.reduce((a, b) => worst(b) < worst(a) ? b : a) : null;
+    const sample = bestDate && forecasts.map(([, days]) => days.find(d => d.date === bestDate)).find(Boolean);
+    const expired = L('預報已經過期，更新資料後才會再顯示', 'The forecast has expired and will return after the next update');
+    now(L('🗾 目前範圍', '🗾 Showing'), name, !bestDate ? expired + L('。', '.')
+      : worst(bestDate) <= 30 ? `${L('🧺 推薦野餐日', '🧺 Best picnic day')}<b style="margin-left:8px">${escapeHtml(label(sample))} ${shortDate(sample)}</b><span>${L(`六都降雨機率都在 ${worst(bestDate)}% 以下；點城市或地點看各自的預報`, `Chance of rain is ${worst(bestDate)}% or lower in all six cities. Tap a city or a spot for its own forecast.`)}</span>`
+      : L('☔ 這幾天六都各有降雨機會，點城市或地點看各自的預報。', '☔ Rain is possible somewhere on each of the next few days. Tap a city or a spot for its own forecast.'));
+    show(items.length ? items.concat(note(`${updatedText}${L('・點城市看七日預報', ' · tap a city for 7 days')}`)) : [note(expired), note(updatedText)]);
+    return;
+  }
+
+  const chosen = spots.find(s => s.id === selected);
+  const spot = chosen || visibleSpots()[0] || region.spots[0];
+  const caption = chosen ? L(`📍 ${region.title}・目前地點`, `📍 ${rt(region)} · selected spot`) : L(`📍 ${region.title}・還沒選地點，先看第一個`, `📍 ${rt(region)} · first spot shown`);
+  const spotName = tx(spot, 'name');
+  title.textContent = L('七日天氣', '7-day weather');
+  if (!updates) { now(caption, spotName, escapeHtml(updatesError)); show(waiting); return; }
+  const place = updates.weather.find(w => w.name === spot.name);
+  const upcoming = place ? place.days.filter(d => d.date >= today) : [];
+  if (!upcoming.length) {
+    const text = place ? L('預報已經過期，更新資料後才會再顯示', 'The forecast has expired and will return after the next update') : L('這個地點還沒有預報，更新資料後才會顯示', 'No forecast for this spot yet; it will appear after the next update');
+    now(caption, spotName, text + L('。', '.'));
+    show([note(text), note(updatedText)]);
+    return;
+  }
+  const known = upcoming.filter(d => rainOf(d) != null);
+  const best = known.length ? known.reduce((a, b) => rainOf(b) < rainOf(a) ? b : a) : null;
+  now(caption, spotName, best && rainOf(best) <= 30
+    ? `${L('🧺 推薦野餐日', '🧺 Best picnic day')}<b style="margin-left:8px">${escapeHtml(label(best))} ${shortDate(best)}</b><span>${wxText(best) ? escapeHtml(wxText(best)) + '，' : ''}${Number(best.minC)}–${Number(best.maxC)}°C${L('，降雨機率', ', chance of rain')} ${rainOf(best)}%</span>`
+    : L('☔ 這幾天降雨機率偏高，建議改期或準備雨備。', '☔ Rain is likely over the next few days. Consider another date or a wet-weather plan.'));
+  const items = upcoming.map(d => dayItem(label(d), shortDate(d), d));
+  if (updatedText) items.push(note(updatedText));
+  show(items);
+}
+
+// 官方公告：只顯示目前這個城市的（目前只有臺北、新北有公告來源）。
+function renderNotices() {
+  const notices = $('notice-feed');
+  const mine = updates && !region.overview ? updates.notices.filter(item => region.areas.some(a => `${a}市` === item.city)) : [];
+  $('notice-box').hidden = !mine.length;
+  notices.replaceChildren();
+  mine.forEach(item => {
+    let url;
+    try { url = new URL(item.url); } catch (e) { return; }   // 網址格式不對就跳過這一則
+    if (url.protocol !== 'https:' || !['pkl.gov.taipei', 'www.hrcm.ntpc.gov.tw'].includes(url.hostname)) return;
+    const li = document.createElement('li'), a = document.createElement('a');
+    a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.textContent = item.title;
+    li.appendChild(a); notices.appendChild(li);
+  });
+}
+
+function addText(parent, tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.appendChild(node);
+  return node;
+}
+
+// 資料由 data/updates.js 提供（window.UPDATES），網頁本身不連到外部網站。
+function loadUpdates() {
+  const source = $('weather-source');
+  try {
+    const data = window.UPDATES;
+    if (!data || !Array.isArray(data.weather) || !Array.isArray(data.notices)) throw new Error('bad updates format');
+    const updated = new Date(data.updatedAt);
+    if (Number.isNaN(updated.getTime())) throw new Error('bad updatedAt');
+    updates = data;
+    const when = updated.toLocaleString(L('zh-TW', 'en-US'), {timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
+    updatedText = L(`${when} 更新`, `Updated ${when}`);
+    const credit = data.weatherSource === '中央氣象署'
+      ? ['https://www.cwa.gov.tw/', L('中央氣象署', 'Central Weather Administration'), '']
+      : ['https://open-meteo.com/', 'Open-Meteo', L('，CC BY 4.0', ', CC BY 4.0')];
+    source.replaceChildren(L('（來源：', ' (source: '));
+    const link = addText(source, 'a', credit[1]);
+    link.href = credit[0]; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    source.append(`${credit[2]}${L('）', ')')}`);
+    renderNotices();
+  } catch (error) {
+    updates = null;
+    updatesError = L('天氣資料暫時無法載入，請稍後再試。', 'Weather could not be loaded. Please try again later.');
+    renderNotices();
+  }
+  renderWeather();
+}
+
+// 網址加 #城市代號 或 #景點代號，可以直接打開該城市或地點（例如 #kaohsiung、#daan；#taiwan 是全臺灣總覽）。
+let wanted = '';
+try { wanted = decodeURIComponent(location.hash.slice(1)).replace(/^shuangbei$/, 'taipei'); } catch (e) {}   // 舊連結相容；# 後面是亂碼就當作沒有
+const wantedSpot = spots.find(s => s.id === wanted && s.region);
+if (wantedSpot) selected = wantedSpot.id;
+setRegion([overview].concat(cities).find(r => r.id === (wantedSpot ? wantedSpot.region : wanted)) || cities[0], true);
+// 手機上點一下跑馬燈可以暫停／繼續。
+function paintTheme() {
+  $('theme').textContent = isDark() ? L('☀️ 淺色', '☀️ Light') : L('🌙 深色', '🌙 Dark');
+  $('theme').setAttribute('aria-label', L('切換深色或淺色版', 'Switch between dark and light'));
+}
+$('theme').addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('grass-theme', next); } catch (error) {}
+  paintTheme();
+  const keep = {...view};                         // 重畫底圖，但保留目前的縮放位置
+  drawBase();
+  Object.assign(view, keep); applyView(false);
+});
+paintTheme();
+// 語言切換：記住選擇後重新載入（保留目前的城市或地點）。
+$('lang').textContent = L('🌐 EN', '🌐 中文');
+$('lang').addEventListener('click', () => {
+  const next = lang === 'en' ? 'zh' : 'en';
+  try { localStorage.setItem('grass-lang', next); } catch (error) {}
+  const url = new URL(location.href);
+  url.searchParams.set('lang', next);
+  url.hash = selected || region.id;
+  location.replace(url.href);
+});
+$('ticker').addEventListener('click', () => $('ticker').classList.toggle('paused'));
+loadUpdates();
 </script>
 </body>
 </html>

@@ -1,0 +1,40 @@
+name: 更新天氣與公園公告
+
+# 每天台灣時間 05:50、11:50、17:50 自動更新（cron 用的是 UTC 時間）。
+# 也可以在 GitHub 的 Actions 分頁按「Run workflow」手動執行。
+on:
+  schedule:
+    - cron: "50 21,3,9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: true
+      - name: 抓取天氣預報與官方公告
+        env:
+          # 中央氣象署授權碼：Settings → Secrets and variables → Actions → CWA_API_KEY
+          # 沒設定時會自動改用 Open-Meteo。
+          CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
+        run: python3 scripts/update_data.py
+      - name: 發布更新後的資料
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/updates.json data/updates.js
+          if git diff --cached --quiet; then
+            echo "資料沒有變動。"
+          else
+            git commit -m "Update picnic map data"
+            git push
+          fi

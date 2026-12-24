@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<name>六都草地野餐地圖</name>
+<description>六都可以野餐的草地和怎麼去。綠色：車站步行可到；橘色：公車／轉乘；紫色：開車／騎車。</description>
+<Style id="metro"><IconStyle><color>ff5c772f</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="bus"><IconStyle><color>ff6886e7</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="drive"><IconStyle><color>ffb36f8a</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Folder><name>臺北（8 處）</name>
+<Placemark><name>大安森林公園</name><styleUrl>#metro</styleUrl><description>大片平坦草地、樹蔭與洗手間齊全；適合第一次約會、朋友聚餐。
+
+🌿 特色：經典首選
+🚇 怎麼去：大安森林公園站 3–5 號出口
+🚶 最後一段：步行約 5 分鐘
+📍 臺北市大安區・車站步行可到
+Daan Forest Park</description><Point><coordinates>121.5354,25.0298,0</coordinates></Point></Placemark>
+<Placemark><name>大湖公園／大溝溪</name><styleUrl>#metro</styleUrl><description>湖畔與平緩草地相鄰，野餐後可沿溪散步；視野比市中心更開闊。
+
+🌿 特色：山水景色
+🚇 怎麼去：大湖公園站 1 號出口
+🚶 最後一段：步行約 10 分鐘
+📍 臺北市內湖區・車站步行可到
+Dahu Park / Dagou Creek</description><Point><coordinates>121.6047,25.081,0</coordinates></Point></Placemark>
+<Placemark><name>大佳河濱公園</name><styleUrl>#bus</styleUrl><description>河濱視野寬、草地尺度大；適合多人、親子與帶球類一起來。
+
+🌿 特色：河畔大草原
+🚌 怎麼去：圓山站轉紅 34 至八號水門
+🚶 最後一段：轉乘紅 34
+📍 臺北市中山區・公車／轉乘
+Dajia Riverside Park</description><Point><coordinates>121.539,25.0748,0</coordinates></Point></Placemark>
+<Placemark><name>華中河濱公園</name><styleUrl>#bus</styleUrl><description>大片開闊河濱綠地，適合放風箏、團體野餐與看夕陽。
+
+🌿 特色：超寬草地
+🚌 怎麼去：鄰近華中河濱公園站
+🚶 最後一段：公車／步行
+📍 臺北市萬華區・公車／轉乘
+Huazhong Riverside Park</description><Point><coordinates>121.4925,25.017,0</coordinates></Point></Placemark>
+<Placemark><name>迎風河濱公園</name><styleUrl>#bus</styleUrl><description>河濱草地與自行車道相連，午後風感舒服，適合簡單鋪墊吃點心。
+
+🌿 特色：夕陽推薦
+🚌 怎麼去：松山機場站轉公車
+🚶 最後一段：步行約 12 分鐘
+📍 臺北市松山區・公車／轉乘
+Yingfeng Riverside Park</description><Point><coordinates>121.5547,25.0735,0</coordinates></Point></Placemark>
+<Placemark><name>青年公園</name><styleUrl>#bus</styleUrl><description>市區內的大型公園，草地、遊具、球場與遮蔭選擇多。
+
+🌿 特色：親子友善
+🚌 怎麼去：青年公園站／國興路口
+🚶 最後一段：公車直達
+📍 臺北市萬華區・公車／轉乘
+Youth Park</description><Point><coordinates>121.5067,25.0227,0</coordinates></Point></Placemark>
+<Placemark><name>福德坑環保復育公園</name><styleUrl>#drive</styleUrl><description>掩埋場復育成的開闊草坡，可以野餐放風箏，假日有免費滑草；幾乎沒有遮蔭。
+
+🌿 特色：山丘大草坡
+🚗 停車：園區內免費停車場，就在滑草場旁
+🚶 最後一段：停車場步行約 2 分鐘
+⚠️ 注意：週一休園；傍晚約 19:00 關門後車子出不來（時間來自網友評論，出發前請確認）。公車小12 一天只有 4 班。
+📍 臺北市文山區・開車／騎車
+Fudekeng Environmental Restoration Park</description><Point><coordinates>121.59167,25.00691,0</coordinates></Point></Placemark>
+<Placemark><name>山水綠生態公園</name><styleUrl>#drive</styleUrl><description>南港最大的綠地，大草皮可以鋪墊搭小帳，旁邊有沙坑和溜索；樹不高，正午很曬。
+
+🌿 特色：山景大草坪
+🚗 停車：園區內大型免費停車場，汽機車都有格位；假日午後常滿
+🚶 最後一段：停車場步行約 3 分鐘
+⚠️ 注意：週一休園。公車 679 到門口，約一小時一班。
+📍 臺北市南港區・開車／騎車
+Shanshuilu Eco Park</description><Point><coordinates>121.624,25.0273,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>新北（5 處）</name>
+<Placemark><name>新北大都會公園</name><styleUrl>#metro</styleUrl><description>遼闊河濱綠地與大型遊戲場，從捷運站就能直接走進草地。
+
+🌿 特色：最大尺度
+🚇 怎麼去：捷運三重站／機捷 A2
+🚶 最後一段：步行約 3 分鐘
+📍 新北市三重區・車站步行可到
+New Taipei Metropolitan Park</description><Point><coordinates>121.4786,25.0575,0</coordinates></Point></Placemark>
+<Placemark><name>二重疏洪道</name><styleUrl>#metro</styleUrl><description>草地與自行車道延伸很長，適合想避開人潮、慢慢坐一下午。
+
+🌿 特色：開闊放風
+🚇 怎麼去：菜寮站轉公車至疏洪道
+🚶 最後一段：步行約 8 分鐘
+📍 新北市三重區・車站步行可到
+Erchong Floodway</description><Point><coordinates>121.4619,25.07,0</coordinates></Point></Placemark>
+<Placemark><name>十三行文化公園</name><styleUrl>#bus</styleUrl><description>淡水河口旁的大草皮，可以野餐放風箏，還有滑草坡和長溜滑梯；高處風大。
+
+🌿 特色：河口大草坡
+🚌 怎麼去：捷運關渡站轉紅 13 至十三行文化公園站，約 30–45 分鐘一班
+🚶 最後一段：下車步行約 5 分鐘
+⚠️ 注意：開車可停八里文化公園停車場，假日小型車每小時約 20 元。
+📍 新北市八里區・公車／轉乘
+Shihsanhang Cultural Park</description><Point><coordinates>121.4137,25.1648,0</coordinates></Point></Placemark>
+<Placemark><name>新店廣興河濱公園</name><styleUrl>#drive</styleUrl><description>濛濛湖畔的平坦草皮配落羽松，可以野餐賞鳥；草地不算大，小黑蚊多。
+
+🌿 特色：湖畔落羽松
+🚗 停車：公園入口旁免費停車空地，汽機車都可以停
+🚶 最後一段：停車處步行約 2 分鐘
+⚠️ 注意：可以帶寵物。公車 849 下車後還要走 15 分鐘以上。
+📍 新北市新店區・開車／騎車
+Xindian Guangxing Riverside Park</description><Point><coordinates>121.5375,24.91348,0</coordinates></Point></Placemark>
+<Placemark><name>遠望坑親水公園</name><styleUrl>#drive</styleUrl><description>草嶺古道口的溪畔草地，可以野餐、踩水、看梯田；草地不大，遮蔭少，溪石有青苔容易滑。
+
+🌿 特色：溪畔梯田草地
+🚗 停車：過公園入口再往前約 300 公尺、草嶺古道北口旁有免費停車格；車位不多
+🚶 最後一段：停車格步行約 5 分鐘
+⚠️ 注意：在貢寮，離新北其他地點很遠。可以野餐、不能露營。搭車要從福隆車站轉 F823 或 F831，一天只有 4–5 班。
+📍 新北市貢寮區・開車／騎車
+Yuanwangkeng Riverside Park</description><Point><coordinates>121.92866,25.00386,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>桃園（10 處）</name>
+<Placemark><name>青塘園</name><styleUrl>#metro</styleUrl><description>環湖步道旁有幾片平緩草地，看得到景觀橋和捷運，假日常見親子鋪墊野餐。
+
+🌿 特色：湖畔草坪
+🚇 怎麼去：機捷 A19 桃園體育園區站
+🚶 最後一段：步行約 8 分鐘
+📍 桃園市中壢區・車站步行可到
+Qingtang Park</description><Point><coordinates>121.2056,25.0051,0</coordinates></Point></Placemark>
+<Placemark><name>橫山書法公園</name><styleUrl>#metro</styleUrl><description>埤塘四周是環湖步道和帶狀草坪，草地不算大片，適合小家庭鋪墊看水景。
+
+🌿 特色：墨池水岸
+🚇 怎麼去：機捷 A17 領航站 1 號出口
+🚶 最後一段：步行約 8 分鐘
+📍 桃園市大園區・車站步行可到
+Hengshan Calligraphy Park</description><Point><coordinates>121.2183,25.0214,0</coordinates></Point></Placemark>
+<Placemark><name>光明公園</name><styleUrl>#metro</styleUrl><description>公園中央有一塊完整平坦的大草坪，旁邊是遊戲場和球場，適合帶小孩野餐。
+
+🌿 特色：市區大草坪
+🚇 怎麼去：機捷 A22 老街溪站，往中壢觀光夜市方向
+🚶 最後一段：步行約 13 分鐘
+📍 桃園市中壢區・車站步行可到
+Guangming Park</description><Point><coordinates>121.216,24.9636,0</coordinates></Point></Placemark>
+<Placemark><name>陽明運動公園</name><styleUrl>#metro</styleUrl><description>老公園翻新後保留中央草坪和大樹樹蔭，旁有遊戲場和水池，適合親子野餐。
+
+🌿 特色：老樹草坪
+🚇 怎麼去：臺鐵桃園車站後站，往介壽路方向
+🚶 最後一段：步行約 14 分鐘
+📍 桃園市桃園區・車站步行可到
+Yangming Sports Park</description><Point><coordinates>121.309,24.982,0</coordinates></Point></Placemark>
+<Placemark><name>風禾公園</name><styleUrl>#bus</styleUrl><description>中路特區的大公園，中央是開闊平坦的草地，可踢球野餐，樹蔭少要自備遮陽；公車約 30 分鐘一班。
+
+🌿 特色：萬坪草地
+🚌 怎麼去：桃園車站走到「桃園77藝文町」搭 T101 至風禾公園站
+🚶 最後一段：轉乘 T101
+📍 桃園市桃園區・公車／轉乘
+Fenghe Park</description><Point><coordinates>121.291,25.0017,0</coordinates></Point></Placemark>
+<Placemark><name>八德埤塘自然生態公園</name><styleUrl>#bus</styleUrl><description>埤塘西側有一塊平坦大草坪，四周樹多有蔭，常見家庭野餐搭小帳；公車一天 14 班，車程偏長。
+
+🌿 特色：埤塘草坪
+🚌 怎麼去：桃園車站（復興中正路口）搭 130 路至生態公園站
+🚶 最後一段：公車直達
+📍 桃園市八德區・公車／轉乘
+Bade Pond Ecological Park</description><Point><coordinates>121.3114,24.9438,0</coordinates></Point></Placemark>
+<Placemark><name>虎頭山環保公園</name><styleUrl>#drive</styleUrl><description>市區制高點的山頂草地，適合傍晚野餐、接著看夜景。
+
+🌿 特色：山頂夜景草坡
+🚗 停車：公園旁附設停車場，汽機車都可以停；汽車至少前 2 小時免費
+🚶 最後一段：停車場步行約 2 分鐘
+⚠️ 注意：虎頭山風景區分區施工中，出發前請查公告。公車只有 213，約一小時一班。
+📍 桃園市桃園區・開車／騎車
+Hutoushan Environmental Park</description><Point><coordinates>121.32841,25.01175,0</coordinates></Point></Placemark>
+<Placemark><name>三坑自然生態公園</name><styleUrl>#drive</styleUrl><description>生態湖畔的樹蔭草地和可以踩水的圳溝，適合帶小孩野餐玩水；草地分散，屬中型。
+
+🌿 特色：湖畔樹蔭草地
+🚗 停車：入口免費大停車場；假日人多，建議早點到
+🚶 最後一段：停車場步行約 2 分鐘
+⚠️ 注意：禁止游泳。
+📍 桃園市龍潭區・開車／騎車
+Sankeng Nature Ecological Park</description><Point><coordinates>121.25707,24.83883,0</coordinates></Point></Placemark>
+<Placemark><name>石門大草坪</name><styleUrl>#drive</styleUrl><description>十一份旁一整片平坦的大草地，假日常見野餐和放風箏。
+
+🌿 特色：平坦風箏草原
+🚗 停車：草坪旁有小停車場，隔壁十一份觀光文化園區也有停車場；收費請現場確認
+🚶 最後一段：停車處步行約 3 分鐘
+⚠️ 注意：也有桃園客運 5050（中壢－石門水庫）到「石管局」站，班次請先查。
+📍 桃園市龍潭區・開車／騎車
+Shimen Great Lawn</description><Point><coordinates>121.2427,24.83542,0</coordinates></Point></Placemark>
+<Placemark><name>石門水庫南苑生態公園</name><styleUrl>#drive</styleUrl><description>水庫壩區旁一整片開闊的緩坡草地，適合親子鋪墊野餐、讓小孩盡情跑。
+
+🌿 特色：水庫旁大草坪
+🚗 停車：南苑停車場；入園按車收費：小客車 120 元、機車 50 元，停車不另收
+🚶 最後一段：停車場步行約 5 分鐘
+⚠️ 注意：園區門夜間關閉；收費時段官方寫 08:00 起，到 17:00 或 18:00。
+📍 桃園市龍潭區・開車／騎車
+Shimen Reservoir Nanyuan Eco Park</description><Point><coordinates>121.25053,24.81694,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>臺中（7 處）</name>
+<Placemark><name>文心森林公園</name><styleUrl>#metro</styleUrl><description>圓滿戶外劇場外圍的平坦草坪，樹蔭多、出站就到，適合第一次帶野餐墊出門的人。
+
+🌿 特色：劇場旁草坪
+🚇 怎麼去：捷運文心森林公園站，出站就在公園內
+🚶 最後一段：步行約 3 分鐘
+📍 臺中市南屯區・車站步行可到
+Wenxin Forest Park</description><Point><coordinates>120.6453,24.1453,0</coordinates></Point></Placemark>
+<Placemark><name>南興公園</name><styleUrl>#metro</styleUrl><description>重劃區裡的長條形草地，有滯洪池和兩排落羽松，空間寬、不擁擠，適合親子。
+
+🌿 特色：落羽松草地
+🚇 怎麼去：捷運舊社站（臺鐵松竹站也可以）
+🚶 最後一段：步行約 6 分鐘
+📍 臺中市北屯區・車站步行可到
+Nanxing Park</description><Point><coordinates>120.7077,24.1792,0</coordinates></Point></Placemark>
+<Placemark><name>豐樂雕塑公園</name><styleUrl>#metro</styleUrl><description>湖邊草地上散置雕塑作品，草皮維護得好，但被湖和步道分成幾塊，適合小團體。
+
+🌿 特色：湖畔雕塑草地
+🚇 怎麼去：捷運豐樂公園站
+🚶 最後一段：步行約 8 分鐘
+📍 臺中市南屯區・車站步行可到
+Fengle Sculpture Park</description><Point><coordinates>120.6427,24.1308,0</coordinates></Point></Placemark>
+<Placemark><name>市民廣場</name><styleUrl>#bus</styleUrl><description>草悟道旁一整片開闊平坦的草皮，假日常見野餐和遛小孩、遛狗，附近買食物方便。
+
+🌿 特色：市中心大草皮
+🚌 怎麼去：臺中火車站轉 27 路至草悟道（市民廣場）站
+🚶 最後一段：轉乘 27 路
+📍 臺中市西區・公車／轉乘
+Civic Square</description><Point><coordinates>120.6637,24.1499,0</coordinates></Point></Placemark>
+<Placemark><name>臺中中央公園</name><styleUrl>#bus</styleUrl><description>水湳機場舊址改成的長條形大公園，草地多又寬，適合想走走再找地方坐的人；公車假日班次少。
+
+🌿 特色：舊機場大公園
+🚌 怎麼去：捷運文心中清站轉 54 路至中央公園站
+🚶 最後一段：轉乘 54 路
+📍 臺中市西屯區・公車／轉乘
+Taichung Central Park</description><Point><coordinates>120.6545,24.18,0</coordinates></Point></Placemark>
+<Placemark><name>臺中都會公園</name><styleUrl>#bus</styleUrl><description>大肚山上的大型公園，草皮平整開闊，可以野餐放風箏；公車班次不密，先查好回程時間。
+
+🌿 特色：大肚山大草皮
+🚌 怎麼去：捷運市政府站轉 324 路至臺中都會公園站
+🚶 最後一段：轉乘 324 路
+📍 臺中市西屯區・公車／轉乘
+Taichung Metropolitan Park</description><Point><coordinates>120.5969,24.2077,0</coordinates></Point></Placemark>
+<Placemark><name>后里環保公園</name><styleUrl>#drive</styleUrl><description>掩埋場改建的三公頃大草原加上季節花海，適合親子野餐放風箏；有寵物專區。
+
+🌿 特色：花田旁大草原
+🚗 停車：北側停車場 49 格、南側遊客中心停車場 66 格；花季容易滿
+🚶 最後一段：北側停車場步行約 3 分鐘
+⚠️ 注意：花田不能踩進去。離后里火車站約 2 公里。
+📍 臺中市后里區・開車／騎車
+Houli Environmental Park</description><Point><coordinates>120.70683,24.28717,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>臺南（8 處）</name>
+<Placemark><name>臺南都會公園</name><styleUrl>#metro</styleUrl><description>奇美博物館旁的大片平坦草坪，視野開闊、樹蔭較少，適合親子和多人鋪墊野餐。
+
+🌿 特色：博物館草原
+🚇 怎麼去：臺鐵保安車站
+🚶 最後一段：步行約 10 分鐘
+📍 臺南市仁德區・車站步行可到
+Tainan Metropolitan Park</description><Point><coordinates>120.225,22.9345,0</coordinates></Point></Placemark>
+<Placemark><name>成功大學榕園</name><styleUrl>#metro</styleUrl><description>百年老榕樹圍繞的校園草坪，樹蔭大、離車站近，適合小團體輕鬆坐一下午。
+
+🌿 特色：老榕樹草坪
+🚇 怎麼去：臺鐵臺南車站 2 號出口
+🚶 最後一段：步行約 8 分鐘
+📍 臺南市東區・車站步行可到
+NCKU Banyan Garden</description><Point><coordinates>120.2162,23.0003,0</coordinates></Point></Placemark>
+<Placemark><name>林默娘公園</name><styleUrl>#bus</styleUrl><description>安平港邊的開闊草坪，風大少遮蔭，常有人放風箏，適合傍晚野餐看夕陽；公車離峰班次少。
+
+🌿 特色：港邊大草坪
+🚌 怎麼去：臺南火車站（成功路）搭 19 路至林默娘公園站
+🚶 最後一段：轉乘 19 路
+📍 臺南市安平區・公車／轉乘
+Lin Mo-Niang Park</description><Point><coordinates>120.1569,22.9934,0</coordinates></Point></Placemark>
+<Placemark><name>水萍塭公園</name><styleUrl>#bus</styleUrl><description>市區內的大型公園，草地旁有沙坑和遊戲場，樹蔭不多，適合親子傍晚來。
+
+🌿 特色：親子大草皮
+🚌 怎麼去：臺南火車站（成功路）搭 19 路至水萍塭公園站
+🚶 最後一段：轉乘 19 路
+📍 臺南市南區・公車／轉乘
+Shuipingwen Park</description><Point><coordinates>120.1933,22.9865,0</coordinates></Point></Placemark>
+<Placemark><name>巴克禮紀念公園</name><styleUrl>#bus</styleUrl><description>落羽松和湖畔之間的草地，後段有較大草坪，偏自然野趣，適合喜歡安靜的人。
+
+🌿 特色：落羽松湖畔
+🚌 怎麼去：臺南火車站（中山路）搭 103 路至文化中心站
+🚶 最後一段：轉乘 103 路
+📍 臺南市東區・公車／轉乘
+Barclay Memorial Park</description><Point><coordinates>120.2225,22.9717,0</coordinates></Point></Placemark>
+<Placemark><name>臺灣歷史公園</name><styleUrl>#bus</styleUrl><description>國立臺灣歷史博物館外約二十公頃的湖景公園，大草皮可以野餐放風箏；遮蔭處很快被占滿。
+
+🌿 特色：博物館大草皮
+🚌 怎麼去：臺南火車站搭 18 或 105 路至和順轉運站，班次請先查
+🚶 最後一段：下車後步行
+⚠️ 注意：開車可停館方停車場：小客車每次 50 元、機車免費。博物館週一休館。
+📍 臺南市安南區・公車／轉乘
+Taiwan History Park</description><Point><coordinates>120.2338,23.0587,0</coordinates></Point></Placemark>
+<Placemark><name>南科迎曦湖</name><styleUrl>#drive</styleUrl><description>滯洪湖畔的大片草地加環湖步道，人少、免費；幾乎沒有遮蔭，建議傍晚去。
+
+🌿 特色：科學園區湖畔
+🚗 停車：湖的南、北兩側各有免費停車場
+🚶 最後一段：停車場步行約 3 分鐘
+📍 臺南市新市區・開車／騎車
+Yingxi Lake (Southern Taiwan Science Park)</description><Point><coordinates>120.2838,23.0845,0</coordinates></Point></Placemark>
+<Placemark><name>虎頭埤風景區</name><styleUrl>#drive</styleUrl><description>環湖草地和地景公園，可以野餐、烤肉、露營，適合親子和多人聚會。
+
+🌿 特色：湖畔野餐烤肉
+🚗 停車：入口外有免費停車場；也可以付費把車開進園內
+🚶 最後一段：園外停車場步行約 15 分鐘
+⚠️ 注意：要門票（官網列全票 100 元、市民 80 元），票價和開放時間請以官網為準。
+📍 臺南市新化區・開車／騎車
+Hutoupi Scenic Area</description><Point><coordinates>120.34095,23.02983,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>高雄（7 處）</name>
+<Placemark><name>衛武營都會公園</name><styleUrl>#metro</styleUrl><description>舊營區改建的大公園，中央草坪寬闊、老榕樹多，找得到樹蔭，適合家庭和朋友聚會。
+
+🌿 特色：營區大草坪
+🚇 怎麼去：捷運橘線衛武營站 6 號出口
+🚶 最後一段：步行約 5 分鐘
+📍 高雄市鳳山區・車站步行可到
+Weiwuying Metropolitan Park</description><Point><coordinates>120.3396,22.6198,0</coordinates></Point></Placemark>
+<Placemark><name>凹子底森林公園</name><styleUrl>#metro</styleUrl><description>市區裡約十公頃的森林公園，有草地、水池和落羽松，樹蔭不少，適合帶小孩散步野餐。
+
+🌿 特色：市區森林草地
+🚇 怎麼去：捷運紅線凹子底站 4 號出口
+🚶 最後一段：步行約 5 分鐘
+📍 高雄市鼓山區・車站步行可到
+Aozihdi Forest Park</description><Point><coordinates>120.2984,22.6597,0</coordinates></Point></Placemark>
+<Placemark><name>高雄都會公園</name><styleUrl>#metro</styleUrl><description>九十五公頃的大型公園，園內有綠色大草原，空間寬，適合帶小孩來跑跳一整個下午；園內沒有賣吃的。
+
+🌿 特色：綠色大草原
+🚇 怎麼去：捷運紅線都會公園站 4 號出口
+🚶 最後一段：步行約 10 分鐘
+📍 高雄市楠梓區・車站步行可到
+Kaohsiung Metropolitan Park</description><Point><coordinates>120.3158,22.7331,0</coordinates></Point></Placemark>
+<Placemark><name>高美館園區</name><styleUrl>#metro</styleUrl><description>美術館外圍的湖畔綠地（內惟埤文化園區），草地上有雕塑和大樹，樹蔭多，適合想安靜坐一下午的人。
+
+🌿 特色：湖畔藝術草地
+🚇 怎麼去：輕軌美術館站（C21）
+🚶 最後一段：步行約 5 分鐘
+📍 高雄市鼓山區・車站步行可到
+Kaohsiung Museum of Fine Arts Park</description><Point><coordinates>120.2868,22.6565,0</coordinates></Point></Placemark>
+<Placemark><name>旗津海岸公園</name><styleUrl>#bus</styleUrl><description>沿著沙灘的長條形公園，有草地和步道，海風大，適合傍晚來看夕陽放風箏。
+
+🌿 特色：海邊草地
+🚌 怎麼去：捷運哈瑪星站走到鼓山輪渡站搭渡輪
+🚶 最後一段：渡輪後步行約 15 分鐘
+📍 高雄市旗津區・公車／轉乘
+Cijin Seaside Park</description><Point><coordinates>120.2738,22.6018,0</coordinates></Point></Placemark>
+<Placemark><name>高雄果嶺自然公園</name><styleUrl>#bus</styleUrl><description>高爾夫球場改成的七十公頃公園，草坡開闊但略有起伏；週二休園、傍晚六點關門、不能帶寵物。
+
+🌿 特色：果嶺草原
+🚌 怎麼去：捷運衛武營站轉 70 或黃2 至澄清湖
+🚶 最後一段：下車後還要步行
+📍 高雄市鳥松區・公車／轉乘
+Kaohsiung Green Nature Park</description><Point><coordinates>120.3386,22.663,0</coordinates></Point></Placemark>
+<Placemark><name>舊鐵橋濕地教育園區</name><styleUrl>#drive</styleUrl><description>高屏溪畔近百公頃的濕地大草原，草皮好、人又少，適合親子野餐和看火車。
+
+🌿 特色：鐵橋下大草原
+🚗 停車：園區北端的舊鐵橋濕地停車場，免費；辦活動時可能不開放
+🚶 最後一段：停車場步行約 5 分鐘
+⚠️ 注意：鐵橋旁禁止放風箏。也可以搭臺鐵到九曲堂站，步行約 15–20 分鐘。
+📍 高雄市大樹區・開車／騎車
+Old Railway Bridge Wetland Park</description><Point><coordinates>120.4285,22.66,0</coordinates></Point></Placemark>
+</Folder>
+</Document></kml>
